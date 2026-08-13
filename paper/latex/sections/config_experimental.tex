@@ -1,0 +1,50 @@
+\section{Configuração Experimental}
+\label{sec:config-experimental}
+
+Esta seção detalha a estrutura empírica adotada para aferir o desempenho da estratégia heurística delineada. O texto descreve o ambiente computacional, especifica a proveniência e as características dos três conjuntos de instâncias utilizados e consolida as diretrizes operacionais dos algoritmos de referência, finalizando com a formalização das métricas e do protocolo de verificação independente.
+
+\subsection{Ambiente Computacional}
+
+As simulações computacionais transcorreram em um ambiente isolado (\emph{sandbox}) baseado no sistema operacional Linux (Ubuntu 22.04 LTS). A infraestrutura de processamento fundamenta-se em um microprocessador Intel Core i5-12450H (frequência base de 2,00 GHz) com 16 GB de memória RAM. As restrições da virtualização alocaram dois núcleos lógicos e aproximadamente 4 GB de memória volátil para a execução das instâncias. O ambiente de \emph{software} integra os interpretadores Python 3.10 e Julia 1.6 (acionado com a sinalização \texttt{--check-bounds=no}) para o processamento pontual dos algoritmos paralelos. O controle rigoroso garante que a execução comparativa de diferentes algoritmos sobre a mesma instância ocorra sob orçamentos temporais equitativos e no mesmo domínio de sistema, isolando a análise de eventuais desvios métricos oriundos da heterogeneidade de \emph{hardware}.
+
+\subsection{Conjuntos de Instâncias}
+\label{subsec:instancias}
+
+A validação do algoritmo baseia-se em três coletâneas de instâncias de proveniência distinta, estruturadas para mapear o comportamento da heurística em espectros variados de complexidade.
+
+O primeiro conjunto, doravante conjunto (I), abrange 282 instâncias sintéticas projetadas especificamente para este problema (Tabela~\ref{tab:composicao-282}), operando como plataforma de mensuração primária contra os métodos de controle. A estruturação divide-se em duas categorias formativas. A malha composicional totaliza 150 arranjos oriundos do cruzamento de 25 leiautes lógicos com três espectros geométricos (contornos quase regulares, formas não convexas irregulares e matrizes perfuradas atreladas a restrições de dependência). Cada classe submete-se a modelagens de empacotamento compacto e espaçamento delimitado. Adicionalmente, 132 instâncias inspiradas na literatura emulam proporções poligonais de 33 projetos canônicos (\texttt{albano}, \texttt{blaz}, \texttt{dagli}, dentre outros) em suas ramificações primárias e de estrutura propositalmente alterada. A auditoria posicional por assinatura de forma resguardou as correlações autênticas contra acervos consolidados globais (com procedimentos integralizados no repositório de dados abertos listado na conclusão).
+
+\begin{table}[ht]
+\centering
+\caption{Composição do conjunto analítico de 282 instâncias sintéticas.}
+\label{tab:composicao-282}
+\begin{tabular}{@{}l p{0.5\textwidth} c c@{}}
+\toprule
+Categoria & Estrutura de Geração e Variantes & Leiautes & Instâncias \\
+\midrule
+Composicional & 25 padrões sob três classes geométricas (regular, irregular e com furo) em duas densidades de empacotamento (compacta e esparsa). & 25 & 150 \\
+Literatura & 33 padrões consolidados recriados em versões de projeto originais e modificadas sob duas densidades relativas de distribuição. & 33 & 132 \\
+\midrule
+Totalização & & & 282 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O segundo conjunto, doravante conjunto (II), incorpora 33 instâncias numéricas de domínio público originárias do referencial PCGTSPLIB \citep{salman2020precedence}. As instâncias submetem o sistema construtivo a formulações abstratas não dotadas de representações baseadas em perímetros tangíveis, operando como prova de robustez analítica na aplicação estrita do roteamento ordenado por LCA (Seção~\ref{subsec:lca}) sobre matrizes assimétricas de custo que frequentemente transgridem os postulados da desigualdade triangular geométrica.
+
+O terceiro grupo, doravante conjunto (III), contempla 50 instâncias documentadas de otimização extraídas da coletânea ESICUP \citep{esicup_datasets,oliveira2000topos}, disponibilizadas em representações compactas e espaçadas. Essa amostra subsidia um referencial externo ancorado às métricas históricas apuradas por \citet{junior2023evolutionary}. O protocolo de assinatura geométrica corrobora exatidão relacional a leiautes clássicos preestabelecidos. Correlações cruzadas ocasionais com as subestruturas de inspiração da Tabela~\ref{tab:composicao-282} restringem-se ao limite de cinco ramificações isoladas. A ampla predominância das malhas originárias assegura separação prática na condução dos experimentos, provendo validação cruzada do método. O processamento dispensa formulações pregressas específicas do roteamento e enquadra o lote na padronização genérica restritiva do PCGTSP sob as mesmas balizas operacionais computacionais.
+
+\subsection{Algoritmos de Referência}
+\label{subsec:vns}
+
+A experimentação quantitativa consolida duas metodologias independentes de literatura para contraposição referencial. 
+
+O arcabouço heurístico genérico fundamenta-se no PCGLNS \citep{smith2017glns}, um processamento ALNS projetado exclusivamente para a resolução parametrizada do PCGTSP restritivo. Os arranjos geométricos passam por transcodificação prévia para o modelo relacional de nós lógicos. A equiparação das variáveis garante a formulação equivalente do equacionamento e preserva a deduplicação orientada de arestas unificadas de empacotamento.
+
+Como matriz comparativa suplementar, o esquema operacional adota um solucionador fundamentado em rotinas de busca em vizinhança variável (VNS), modelado a partir das definições estritas para roteamento sobre nós estruturadas por \citet{zhang2024heuristic}. A transposição metodológica emprega os sete operadores direcionadores e a modelagem sequencial estocástica de dispersão. A convergência estrutural incorporou o sistema mecânico de retificação topológica destinado a resguardar a ordem analítica nas instâncias atreladas às restrições de subordinação hierárquica. O orçamentário temporal de processo restringe a iteração ao teto igualitário de três segundos nos 371 espécimes globais averiguados por amostragem (compreendendo as coletâneas I, II e III acrescidas pontualmente das bases originais do referido estudo), propiciando avaliações em um patamar padronizado e mitigando discrepâncias originárias de capacidades de processamento heterogêneas.
+
+\subsection{Métricas e Protocolo de Avaliação}
+
+O referencial quantitativo compila o dispêndio aferido em função objetivo computada, contrapondo-o às margens resultantes dos classificadores consolidados. A defasagem percentual exibe a proporção relativa da divergência em relação ao PCGLNS (valores na escala negativa indicam desempenho favorável da solução heurística híbrida avaliada neste trabalho).
+
+O fluxo avaliativo submete-se ao protocolo de validação arquitetural desvinculado dos domínios operacionais internos de consolidação de variáveis. O módulo auditor externo recomputa exaustivamente a valoração estrita a partir de matrizes somatórias elementares, checando a integridade sistêmica por meio da atestação irrestrita da passagem singular sobre os contornos físicos predeterminados. Monitora-se a ausência de sobreposições errôneas e certifica-se o total cumprimento do organograma direcional de ordem. A auditoria parametrizada bloqueia imprecisões construtivas subjacentes e preserva integralmente as alegações descritas no processamento da amostra global.

@@ -1,0 +1,146 @@
+\section{Estratégia Híbrida Proposta}
+\label{sec:heuristica}
+
+Esta seção reformula o LCPP de um problema de roteamento monolítico para um \emph{pipeline} estruturado em três fases: decomposição espacial (P1), construção do grafo de proximidade (P2) e geração hierárquica do caminho (P3). O projeto persegue três objetivos fundamentais: escalabilidade a dezenas de milhares de contornos por meio da limitação de interações quadráticas (G1); garantia de factibilidade por construção em relação às regras de precedência e restrições tecnológicas (G2); e exploração da estrutura quase métrica induzida pela distância de Chebyshev no cômputo dos tempos de deslocamento (G3).
+
+O desenvolvimento consolida avanços em relação a iterações metodológicas prévias por meio de duas frentes. Primeiro, detalha a sequência algorítmica em nível de implementação passo a passo. Segundo, estabelece um mecanismo generalizado de precedência amparado na busca pelo menor ancestral comum (LCA) \citep{schieber1988simplifying}. Essa formulação substitui a abordagem anterior, restrita a vizinhos diretos, resolvendo pares de precedência que cruzam ramos arbitrários na árvore de roteamento (Seção~\ref{subsec:lca}).
+
+\subsection{Fases do processo construtivo}
+\label{subsec:sete-passos}
+
+A heurística construtiva converte o agrupamento original em uma trajetória roteada por meio de sete etapas sequenciais, resumidas na Tabela~\ref{tab:sete-passos}.
+
+\begin{table}[h]
+\centering
+\caption{Resumo das sete etapas da heurística construtiva.}
+\label{tab:sete-passos}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Etapa & Denominação & Função \\
+\midrule
+1 & Tratamento de furos & Extrair anéis interiores como polígonos independentes \\
+2 & Interseções & Subdividir arestas nos pontos exatos de cruzamento \\
+3 & QuadTree & Agrupar peças por proximidade espacial \\
+4 & Grafo e árvore mínima & Conectar polígonos pelas bordas mais próximas (MST) \\
+5 & Raiz e direcionamento & Escolher raiz orientada à origem e direcionar via BFS \\
+6 & Roteamento hierárquico & Efetuar percurso recursivo para gerar o caminho de corte \\
+7 & Pós-processamento & Classificar segmentos (corte/vazio) e computar função objetivo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Etapa 1 (Tratamento de furos).} O sistema percorre cada polígono do agrupamento original. Anéis interiores são segregados estruturalmente como polígonos independentes para viabilizar operações de processamento exclusivas. Sob essa diretiva, uma peça delimitadora contendo uma perfuração circular interna reparte-se logicamente em dois polígonos.
+
+\textbf{Etapa 2 (Resolução de interseções).} O algoritmo verifica a ocorrência de sobreposições geométricas entre todos os pares de polígonos. Para cada par interceptante, subdividem-se as respectivas arestas exatamente nos pontos de cruzamento através da inserção de vértices auxiliares. Essa etapa fundamenta o mecanismo de remoção de percursos redundantes (Seção~\ref{sec:config-experimental}) e possibilita que arestas compartilhadas entre polígonos adjacentes sejam percorridas apenas uma vez.
+
+\textbf{Etapa 3 (Clusterização via QuadTree).} A organização espacial subordina-se a uma árvore quaternária. A partir de uma caixa delimitadora global, o método insere os polígonos referenciados por seus centroides. Quadrantes excedentes (acima de um limiar predefinido de densidade) subdividem-se recursivamente, gerando um agrupamento indexado por vizinhança. O procedimento consolida o objetivo G1 ao confinar a complexidade local a $O(N_{\max})$ por setor em contraposição a interações $O(n^2)$ plenas.
+
+\textbf{Etapa 4 (Grafo e árvore geradora mínima).} Uma árvore KD computada sobre a totalidade de vértices identifica, para cada entidade poligonal, o vértice de borda mais próximo radicado em polígonos adjacentes. A distância de Chebyshev orienta a valoração das correspondentes conexões, compondo um grafo não direcionado sobre o qual extrai-se uma árvore geradora mínima (MST). Ocorrendo desconexões, procedimentos complementares adicionam pontes iterativamente até a completa integração do conjunto.
+
+\textbf{Etapa 5 (Direcionamento radicular).} O polígono com ponto de fronteira mais próximo da posição $(0,0)$ correspondente à origem da máquina é designado como nó raiz. Uma busca em largura (BFS) transita pelo conjunto não direcionado originário da MST para compor uma árvore hierárquica direcionada a partir da matriz selecionada.
+
+\textbf{Etapa 6 (Roteamento recursivo de corte).} A partir do alinhamento inicial na origem da máquina, calcula-se o deslocamento até o nó raiz e um percurso hierárquico prioriza os ramos da árvore com a maior concentração de descendentes diretos. Os vértices da peça analisada reordenam-se progressivamente sob o critério de proximidade à última posição finalizada do cabeçote. Verificam-se conexões filiais em toda extensão percorrida. Filhos topologicamente contíguos disparam execuções \emph{inline} incorporadas à matriz originária (sem deslocamentos penalizantes), enquanto derivações não adjacentes demandam realocação.
+
+\textbf{Etapa 7 (Consolidação de função objetivo).} Cada segmento originado da trajetória sequenciada classifica-se como atuação a laser ou movimento livre (\emph{air move}), orientando a consolidação métrica do sistema. A função avaliativa integra as parciais lineares pela distância de Chebyshev entre terminais, as quais dividem-se pela velocidade de configuração correspondente ($v_c$ para corte e $v_a$ para transferências vazias), viabilizando as projeções requeridas por $T_{\mathrm{total}}$ na Seção~\ref{sec:definicao-problema}.
+
+\subsection{Visualização algorítmica}
+\label{subsec:ilustracao-pipeline}
+
+A dinâmica estrutural manifesta-se progressivamente sobre amostras canônicas. A Figura~\ref{fig:processing} destaca os domínios quadráticos de clusterização (Etapa 3) em arranjos clássicos, enquanto a Figura~\ref{fig:hierarquia} explicita a malha de encadeamento oriunda das Etapas 4 e 5. A Figura~\ref{fig:cutting-path} reproduz a alternância prática do roteamento (vermelho indicando as atuações contínuas, azul simbolizando remanejamentos), ilustrando os deslocamentos mitigados após aplicação dos encadeamentos via árvore e posterior otimização (detalhada na Seção~\ref{sec:busca-local}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.42\textwidth]{process/albano_process.png}
+  \hfill
+  \includegraphics[width=0.42\textwidth]{process/instance_01_6pol_process.png}
+  \caption{Disposição analítica originária nas instâncias de validação (\texttt{albano} à esquerda, \texttt{instance\_01\_6pol} à direita) após o intermédio segregador pela QuadTree.}
+  \label{fig:processing}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[height=3.4cm]{process/albano_hierarchy.png}
+  \hfill
+  \includegraphics[height=3.4cm]{process/instance_01_6pol_hierarchy.png}
+  \caption{Mapeamento direcional ramificado da etapa pré-construtiva derivado do grafo de encadeamento.}
+  \label{fig:hierarquia}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[height=4.0cm]{process/albano_path.png}
+  \hfill
+  \includegraphics[height=4.0cm]{process/instance_01_6pol_path.png}
+  \caption{Roteamento progressivo unificado destacando transições mecânicas intermitentes e atuação constante de processo (traços vermelhos e azuis).}
+  \label{fig:cutting-path}
+\end{figure}
+
+\subsection{Mecanismo generalizado de precedência}
+\label{subsec:lca}
+
+O delineamento construtivo originário (Etapa 6) prioriza busca em profundidade (DFS) pura sobre a árvore não submetida à monitoração explícita da relação restritiva de precedência parcial $\Pi$. Sob formulações padronizadas de conectividade puramente espacial, as dependências topológicas perdem vínculo, induzindo distorções no roteamento de recortes interiores caso as matrizes filhas incorporem-se a agrupamentos MST não vinculados a seu ancestral geométrico imediato. A literatura primária propunha resoluções reordenadoras de contingência aplicáveis exclusivamente ao encadeamento filial imediato. Ocorrências com dispersão transversal (ramos heterogêneos de árvore) culminavam em remediação sequencial impeditiva da otimização global.
+
+O aprimoramento algorítmico endereça o desalinhamento operacional com a fundamentação de \emph{menor ancestral comum} (LCA). As matrizes $(u,v) \in \Pi$ determinam seu ancestral $\mathrm{lca}(u,v)$ sobre a árvore formatada. Em cada polo nodal coincidente, a ordenação filial ajusta-se mediante ordenamento topológico recursivo (algoritmo de Kahn) fundamentado em subgrafos direcionados localizados, agrupando o núcleo original e os nós adjacentes correspondentes sob diretiva orientada. O método reverte, sob segurança contingencial, para ordenações puras exclusivamente quando loops fechados e inesperados na malha de prioridades restritas sugerem contradição transitória.
+
+A reformulação independe da caracterização visual primária do LCPP bidimensional. Consequentemente, aplica-se às arquiteturas abstratas inerentes a variações modulares como as do PCGTSPLIB submetidas a análises experimentais diretas documentadas na Seção~\ref{sec:resultados}.
+
+\subsection{Garantias formais operacionais}
+
+Sob restrições clássicas do plano de controle, considerando um candidato posicional por traçado contínuo (S1), ausência de restrições transicionais absolutas (S2) e relaxação topológica $\Pi=\emptyset$ (S3), bem como aplicação da distância de Chebyshev simétrica com desigualdade triangular (S4), a heurística atende a propriedades fundamentais e limitantes teóricos.
+
+\begin{proposition}[Métrica invariável]
+A validação de distância Chebyshev ($d_\infty^{(w)}$) assegura métrica simétrica. Aplicando correções sob coordenadas dimensionais constantes com $T(x,y) = (x/v_x, y/v_y)$, constata-se a analogia $d_\infty^{(w)}(p,q) = \|T(p)-T(q)\|_\infty$, corroborando o alinhamento com agrupamentos baseados em grafos de proximidade nativos (KNN, MST).
+\end{proposition}
+
+\begin{lemma}[Delimitação inicial]
+Operando com grafo complexo ($G$) sob ponderação das distâncias métricas fundamentais, o peso da respectiva $\mathrm{MST}(G)$ condiciona-se obrigatoriamente a uma cota inferida ($\le \mathrm{OPT}$). A supressão de qualquer aresta a partir do traçado perfeitamente ótimo produzirá necessariamente uma árvore geradora cujo peso não excede $\mathrm{OPT}$.
+\end{lemma}
+
+\begin{proposition}[Equacionamento referencial restrito]
+Dadas as normativas anteriores, a transposição construtiva embasada na exploração transversal da MST aliada a contornos não repetitivos (\emph{shortcutting}) respeita o limite superior garantido pelo expoente $2\cdot\mathrm{MST} \le 2\cdot\mathrm{OPT}$, sustentado pelos postulados teóricos em roteamentos duplicados por árvores fechadas \citep{rosenkrantz1977analysis}.
+\end{proposition}
+
+\begin{proposition}[Cobertura topológica sob contingência]
+Encarando uma malha lógica diretiva de prioridades $\Pi$ abrangente, as intervenções guiadas por DFS em interseção à modelagem de componentes hierarquizados pelo menor ancestral comum (LCA, pormenorizados na Seção~\ref{subsec:lca}) elaboram uma resposta garantidamente factível sob ordenação rigorosa $\Pi$. A equivalência ao parâmetro constante documentado em variações de dependência desestrutura-se (relegada às formulações generalizadas de SOP); entretanto, o alinhamento central à MST mantém inibidos os fluxos deslocados isolados.
+\end{proposition}
+
+\subsection{Complexidade computacional}
+
+O processamento e a estruturação de dependências impõem restrições de desempenho descritas na Tabela~\ref{tab:complexidade}. A caracterização pressupõe $n$ contornos, $m$ aproximações fronteiriças (quando ativas), conectividade de proximidade baseada no nível exploratório referenciado como grau $k$ no KNN e número pontual limite de perturbações referenciadas como passagens $I$.
+
+\begin{table}[h]
+\centering
+\caption{Complexidade assintótica projetada de execução e armazenamento.}
+\label{tab:complexidade}
+\begin{tabular}{@{}clll@{}}
+\toprule
+Módulo & Fundamentação operante & Delimitação de tempo & Ocupação de memória \\
+\midrule
+P1 & Construção indexadora estruturada via QuadTree & $O(n\log n)$ & $O(n)$ \\
+P1 & Avaliação sistemática de agrupamentos & $O(n)$ & $O(n)$ \\
+P2 & Formulação posicional via árvore KD em nós base & $O(n\log n)$ & $O(n)$ \\
+P2 & Estruturação indexadora vizinha orientada ($k$-NN) & $O(kn\log n)$ & $O(kn)$ \\
+P3 & Obtenção relacional MST via algoritmo derivado & $O(|E|\log n)$ & $O(|E|)$ \\
+P3 & Cobertura profunda (DFS) monitorada (LCA) & $O(|E| + |\Pi|\log|\Pi|)$ & $O(n)$ \\
+P3 & Estratégias locais reordenadoras pós-fase & $O(I \cdot |E|)$ (limitado) & $O(n)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A compilação algorítmica principal (Algoritmo~\ref{alg:hybrid}) transcreve os percursos conceituais detalhados ao longo das Seções~\ref{subsec:sete-passos} e~\ref{subsec:lca}, suportada integralmente pelas reestruturações em grafos do tipo LCA.
+
+\begin{algorithm}[ht]
+\caption{Fundamento diretivo do algoritmo híbrido proposto}
+\label{alg:hybrid}
+\begin{algorithmic}[1]
+\STATE Processar perfurações internas separando-as em malhas segregadas independentes; proceder com interseções perimetrais (Etapas 1 e 2).
+\STATE Estruturar indexação topológica baseada nas quadrículas isoladas (QuadTree, Etapa 3).
+\STATE Obter delimitações de fronteira, gerar representações em KD-Tree associadas, isolar a formatação da respectiva matriz mínima unificada por contornos adjuntos (Etapa 4).
+\STATE Submeter o projeto derivado à extração radicular focada no alinhamento central da origem de atuação física (BFS primária, Etapa 5).
+\STATE Operando perante dependência condicional $\Pi \neq \emptyset$: deduzir $\mathrm{lca}(u,v)$ atrelando o mapeamento hierárquico direcionado originado do Kahn-DFS perante ordenamento de restrições (Seção~\ref{subsec:lca}).
+\STATE Progredir por transição aprofundada orientada ao número de ramificações pendentes integrando nós perfeitamente incidentes (\emph{inline}) de isenção custo (Etapa 6).
+\STATE Diferenciar o perfil cinemático percorrido para aferir e relatar os totais associados à métrica estabelecida de processo (Etapa 7).
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Métricas empíricas operacionais.} O limiar configuracional (Etapa 3) regula divisões lógicas ao patamar mediano referenciado na dezena unitária de malhas. A consulta geométrica de vizinhanças restringe o raio relacional ao grupo estrito de cinco elementos por vértices constituintes antes da validação orientada ao arranjo de custo irrestrito. A padronização estende-se inalterada perante a coletânea originária abrangente de 282 variações da Seção~\ref{sec:config-experimental}, assim como às transições lineares sob bases lógicas experimentais diretas abstratas consolidadas nas referências estritas de bibliotecas padronizadas avaliadas pela Seção~\ref{sec:resultados}.

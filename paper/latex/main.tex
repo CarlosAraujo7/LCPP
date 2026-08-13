@@ -1,0 +1,173 @@
+\documentclass[final,3p,times,11pt,authoryear]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% Nota: pacote babel[brazil] omitido -- hifenizacao PT-BR nao disponivel
+% neste ambiente de compilacao. Reativar na fase de submissao (o template
+% EJOR normalmente traz o babel configurado). Acentuacao funciona
+% normalmente via inputenc/fontenc.
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{comment}
+\usepackage{url}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\floatstyle{ruled}
+\restylefloat{algorithm}
+\usepackage{cuted}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{enumitem}
+\setlist{nosep,topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=*}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\usepackage{xcolor}
+\usepackage{bm}
+
+%% Ambientes tipo-teorema (nomes em portugues, consistente com o corpo do texto)
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposição}
+\newtheorem{lemma}{Lema}
+\newtheorem{theorem}{Teorema}
+\newtheorem{corollary}{Corolário}
+\theoremstyle{definition}
+\newtheorem{definition}{Definição}
+\newtheorem{assumption}{Premissa}
+\theoremstyle{remark}
+\newtheorem{remark}{Observação}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO #1]}}}
+\newcommand{\pending}[1]{\textcolor{orange}{\textit{[PENDENTE #1]}}}
+
+\journal{European Journal of Operational Research}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{Uma Estratégia Híbrida para Otimização de Trajetória de Corte a Laser o LCPP como
+Especialização Geométrica do PCGTSP}
+
+%% Autores
+\author[uece]{Bonfim Amaro Junior\corref{cor1}}
+\ead{bonfim.amaro@uece.br}
+\cortext[cor1]{Autor correspondente}
+\author[ufmg]{Marcio Costa Santos}
+\ead{marciocs@dcc.ufmg.br}
+\author[uece]{Guilherme Nepomuceno de Carvalho}
+\ead{nepomuceno.carvalho@aluno.uece.br}
+\author[unifor]{Plácido Rogério Pinheiro}
+\ead{placido@unifor.br}
+\author[uece]{Carlos Vinicio Dantas Araújo}
+\ead{carlos.vinicio@aluno.uece.br}
+
+%% Afiliações
+\affiliation[uece]{organization={Universidade Estadual do Ceará (UECE)},
+            addressline={Av. Dr. Silas Munguba, 1700},
+            city={Fortaleza},
+            postcode={60714-903},
+            state={Ceará},
+            country={Brazil}}
+\affiliation[ufmg]{organization={Universidade Federal de Minas Gerais (UFMG), Departamento de Ciência da Computação},
+            addressline={Av. Pres. Antônio Carlos, 6627},
+            city={Belo Horizonte},
+            postcode={31270-901},
+            state={Minas Gerais},
+            country={Brazil}}
+\affiliation[unifor]{organization={Universidade de Fortaleza (UNIFOR)},
+            addressline={Av. Washington Soares, 1321},
+            city={Fortaleza},
+            postcode={60811-341},
+            state={Ceará},
+            country={Brazil}}
+
+\begin{highlights}
+\item Corte a laser modelado como roteamento geral com restrição de precedência.
+\item Algoritmo híbrido com estrutura espacial otimiza trajetórias de grande escala.
+\item Metodologia supera algoritmo de referência em todas as 282 instâncias geradas.
+\item Busca local reduz desvios de custo de modo expressivo em 33 instâncias reais.
+\end{highlights}
+
+\begin{abstract}
+O planejamento de trajetórias de corte a laser exige determinar um caminho executável que minimize o tempo de processamento para um leiaute bidimensional de peças poligonais com possíveis furos, sujeito a restrições tecnológicas e de precedência. A formulação matemática posiciona o problema como roteamento generalizado na interseção entre os modelos clássicos de caixeiro viajante e carteiro chinês com precedência. O modelo consolida o problema do carteiro rural como o caso particular sem restrições de ordem. A estratégia híbrida proposta baseia-se em decomposição espacial, grafo de proximidade orientado por menor ancestral comum e busca local pós-construtiva. A avaliação empírica abrange três conjuntos de dados de proveniência distinta. Contra um algoritmo genérico de referência, a heurística obteve resultados superiores em todas as 282 instâncias sintéticas próprias, com vantagem média de $-0{,}65\%$ ($r=-1{,}00$ e $p=5{,}4\times10^{-48}$). Em 50 instâncias da literatura de agrupamento de peças, o desempenho manteve-se equilibrado, exibindo diferença média de $+0{,}70\%$ e mediana de $-0{,}03\%$ ($p=0{,}132$). Durante testes fora do domínio geométrico motivador em 33 instâncias reais não métricas, a heurística completa atingiu um desvio médio de $+3{,}0\%$ contra o algoritmo principal e superou uma segunda abordagem independente da literatura em 30 das 33 instâncias. Os resultados indicam que o mecanismo de precedência e a busca local apresentam capacidade de generalização para além do caso geométrico original.
+\end{abstract}
+
+\begin{keyword}
+%% A primeira palavra-chave segue a lista oficial de EJOR Keywords (categoria Discrete Optimization).
+(D) Routing \sep Laser Cutting Path Planning \sep Precedence-Constrained Generalized TSP \sep
+Hierarchical Chinese Postman Problem \sep CNC Manufacturing
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/introducao}
+\input{sections/revisao_literatura}
+\input{sections/definicao_problema}
+\input{sections/heuristica}
+\input{sections/busca_local}
+\input{sections/config_experimental}
+\input{sections/resultados}
+\input{sections/conclusao}
+\input{sections/apendice}
+
+%%
+%% Secoes exigidas pelo EJOR
+%%
+\begingroup
+\small
+\begin{spacing}{1.0}
+
+\section*{CRediT authorship contribution statement}
+\textbf{Bonfim Amaro Junior} (Conceptualization, Methodology, Software, Writing original draft).
+\textbf{Marcio Costa Santos} (Methodology, Formal analysis, Writing review and editing).
+\textbf{Guilherme Nepomuceno de Carvalho} (Software, Validation, Investigation).
+\textbf{Plácido Rogério Pinheiro} (Supervision, Writing review and editing, Funding acquisition).
+\textbf{Carlos Vinicio Dantas Araújo} (Software, Validation, Investigation, Data curation, Writing review and editing).
+
+\section*{Declaration of Competing Interest}
+The authors declare that they have no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies in the Writing Process}
+During the preparation of this work, the authors used a generative AI-based assistant to support
+literature search, computational experiments, and the editorial organization of the text according
+to the journal's formatting requirements. After using this tool, the authors reviewed and edited
+the content as needed and take full responsibility for the content of the published article.
+
+\section*{Data and Code Availability}
+The code and data supporting the findings of this study are available at [Insert
+Repository Link/DOI e.g., GitHub, Mendeley Data, Zenodo].
+
+\section*{Funding}
+This work was supported in part by [Insert funding agency name, e.g., CNPq, CAPES, FUNCAP] under
+grant [Insert grant/process number].
+
+\section*{Acknowledgements}
+The authors thank the institutions Universidade Estadual do Ceará (UECE), Universidade Federal de
+Minas Gerais (UFMG), and Universidade de Fortaleza (UNIFOR) for institutional support during the
+development of this work.
+
+\end{spacing}
+\endgroup
+
+%%
+%% Referencias (estilo autor-data via natbib/elsarticle-harv)
+%%
+\begingroup
+\scriptsize
+\setlength{\bibsep}{0pt}
+\begin{spacing}{0.87}
+\bibliographystyle{elsarticle-harv}
+\bibliography{referencias}
+\end{spacing}
+\endgroup
+
+\end{document}

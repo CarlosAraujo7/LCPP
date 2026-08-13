@@ -1,0 +1,116 @@
+Certo, agora quero uma coisa a parte. Falei com meu orientador e sentimos que esse trabalho ainda não está tão bom porque ele está "isolado", o nosso método é muito bom mesmo, mas esse problema foi uma formulação nossa e as instâncias foram "criadas pela gente". A nossa ideia para tornar esse trabalho melhor, é procurar outras formulações similares ao problema de corte laser, verificar os estados da arte para esses problemas similares e as instâncias que esses problemas utilizaram, pra aí sim a gente fazer fazer essa ponte fundamentada e o trabalho fluir bem
+
+
+Pesquisou na web
+Pesquisou na web
+Resposta direta: não existe uma variante dedicada chamada "LCPP com Manhattan" ou "PCGTSP com Manhattan" na literatura — mas a relação entre as métricas é mais profunda do que parece. Veja:
+
+Por que o LCPP usa Chebyshev, não Manhattan
+A escolha da métrica é determinada pela física da máquina:
+
+Chebyshev (L∞) — LCPP, CNC com interpolação simultânea:
+
+Ambos os eixos X e Y movem ao mesmo tempo
+Tempo de air-move = max(|Δx|/vx, |Δy|/vy)
+É o comportamento de qualquer CNC gantry moderno
+Manhattan (L1) — hipotético, CNC com movimento sequencial:
+
+Eixo X se move completamente, depois eixo Y
+Tempo = |Δx|/vx + |Δy|/vy
+Representa máquinas antigas ou step-mode, hoje raras
+Mas as duas métricas são matematicamente equivalentes
+Esse é o ponto importante: L∞ e L1 são isométricas em ℝ² sob a transformação:
+
+rotação de 45° + escala por 1/√2
+Ou seja: x' = (x + y)/√2, y' = (x − y)/√2
+
+Após essa transformação de coordenadas, qualquer instância Chebyshev vira uma instância Manhattan com a mesma estrutura combinatória e o mesmo tour ótimo. Isso tem implicações diretas:
+
+Instâncias TSPLIB com tipo MAN_2D (Manhattan) são, depois de rotação, instâncias Chebyshev
+O Rectilinear TSP (Manhattan) e o TSP Chebyshev são o mesmo problema disfarçado
+Os algoritmos para um funcionam no outro sem adaptação — só muda a função de custo
+O que existe na literatura sobre Manhattan/Rectilinear
+O Rectilinear TSP (= TSP com L1) existe como variante reconhecida:
+
+TSPLIB suporta o tipo MAN_2D como distância válida
+Tem aplicações em picking de armazéns (corredores criam geometria Manhattan) e roteamento VLSI
+Complexidade NP-completa, igual ao TSP Euclidiano
+Não há um PCGTSP-Manhattan dedicado — a literatura de PCGTSP usa pesos de arco arbitrários, então Manhattan é suportado implicitamente sem precisar de uma variante separada
+O que isso significa para você
+A equivalência L∞ ↔ L1 na verdade é um argumento a seu favor no artigo: o LCPP (Chebyshev) cobre fisicamente qualquer máquina com interpolação simultânea, e sob rotação de 45° recupera o caso Manhattan para máquinas com movimento sequencial. Isso pode ser mencionado como uma observação na seção de formulação para mostrar generalidade.
+
+Para os experimentos com PCGTSPLIB: os pesos das instâncias já são dados como matriz de custos genérica — nenhuma adaptação de métrica é necessária. Você passa os custos diretamente ao solver.
+
+Sources:
+
+Fixed-Parameter Algorithms for Rectilinear TSP — EJOR 2018
+Rectilinear TSP and picker routing
+Comprehensive GTSP Survey — ScienceDirect 2023
+Existe alguma redução do LCPP ou PCGTSP que seja  similar ao Carteiro Chinês?
+
+
+Pesquisou na web
+Pesquisou na web
+Sim — e a conexão é mais direta e mais rica do que parece. Segue o mapa completo.
+
+A família completa: dois mundos paralelos
+Existe uma dualidade bem estabelecida em otimização combinatória:
+
+Mundo	Objeto visitado	Problema base	Com grupos	Com precedência
+Node routing	Vértices	TSP	GTSP	PCGTSP = LCPP
+Arc routing	Arestas/arcos	CPP	RPP	HCPP
+O LCPP vive em ambos — e cada mundo tem o seu "Carteiro Chinês com precedência".
+
+O Carteiro Chinês Hierárquico (HCPP)
+Definição: encontrar o menor passeio fechado que percorre todos os arcos de um grafo, respeitando uma ordem de precedência entre classes de arcos.
+
+Conexão direta com laser cutting: os resultados de busca confirmam que aplicações explícitas do HCPP incluem "determination of optimal torch paths in flame cutting" — corte a chama, que é a mesma família de problema do laser cutting.
+
+Complexidade:
+
+Se a precedência é linear (ordem total) e cada classe é conexa → polinomial
+Se a ordem tem dois níveis (uma cadeia + uma classe incomparável) → NP-difícil
+Para o LCPP: precedência em floresta (buraco ≺ externo, não linear em geral) → NP-difícil
+Rural Postman Problem (RPP) — a conexão direta
+Ainda mais próximo: existe um paper de Rodrigues & Soeiro (2012) que formula explicitamente o problema de corte como um Rural Postman Problem:
+
+"Cutting path as a Rural Postman Problem: solutions by Memetic Algorithms"
+
+O RPP: encontrar o menor circuito fechado que percorre um subconjunto específico de arestas (as obrigatórias) num grafo. A relação com o CPP é simples — CPP percorre todas as arestas, RPP percorre um subconjunto.
+
+Nesse mapeamento:
+
+Cada contorno = aresta/arco obrigatório no grafo
+Air moves = arcos opcionais que podem ser usados para conectar os obrigatórios
+Minimizar custo = minimizar total de air moves inseridos
+O RPP é NP-difícil. A solução segue três passos:
+
+Resolver um problema de extensão Euleriana — adicionar o menor conjunto de arcos opcionais para tornar o grafo conexo e Euleriano
+Encontrar o circuito de Euler — O(|E|), polinomial
+O circuito de Euler é a rota de corte
+Como o LCPP se encaixa nos dois mundos
+O LCPP pode ser formulado de dois modos equivalentes:
+
+Modo 1 — Node routing (PCGTSP): contornos → nós (pontos de piercing), precedência entre nós. É o que o seu artigo faz.
+
+Modo 2 — Arc routing (HCPP/RPP com precedência): contornos → arcos obrigatórios, classes de arcos com precedência (holes ≺ outer). É o que Rodrigues & Soeiro fazem, sem precedência. O HCPP generaliza isso adicionando a ordem hierárquica.
+
+A redução RPP → TSP fecha o ciclo: pode-se transformar um RPP em TSP colapsando cada arco obrigatório em um nó — que é exatamente a visão PCGTSP do LCPP.
+
+O que isso significa para o artigo
+Há um argumento teórico aqui que pode ser muito valioso: o LCPP é a intersecção entre HCPP e PCGTSP, ou equivalentemente, o LCPP é o problema que unifica arc routing com precedência e node routing com precedência para o domínio de corte.
+
+Isso pode ser dito numa proposição de uma ou duas linhas na seção de definição do problema, citando:
+
+Rodrigues & Soeiro (2012) — RPP sem precedência para corte
+HCPP (Hierárquico) — CPP com precedência, aplicação a torch cutting
+PCGTSP — o que o seu artigo já usa
+Nenhum trabalho anterior parece ter estabelecido esse triângulo LCPP ↔ HCPP ↔ PCGTSP explicitamente. Isso seria uma contribuição teórica nova.
+
+Sources:
+
+Cutting path as Rural Postman Problem: Memetic Algorithms — Rodrigues & Soeiro (2012)
+Hierarchical Chinese Postman Problem: NP-hardness results — ScienceDirect
+Solving HCPP as Rural Postman — ScienceDirect
+Arc Routing Problems, Part I: Chinese Postman — INFORMS
+Heuristic approaches for the cutting path problem — Expert Systems with Applications 2023

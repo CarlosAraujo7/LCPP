@@ -1,0 +1,73 @@
+\section{Busca Local e Refinamento Pós-Construtivo}
+\label{sec:busca-local}
+
+O refinamento pós-construtivo atua sobre as decisões estruturais do algoritmo para mitigar ineficiências remanescentes no planejamento da trajetória. Esta seção analisa as restrições inerentes à manipulação direta do vetor de caminho, apresenta os operadores de busca implementados para a topologia de árvore e detalha os ganhos de desempenho obtidos empiricamente.
+
+\subsection{Limitação estrutural da busca direta}
+\label{subsec:limite-estrutural}
+
+O método hierárquico (Passo 6 da Seção~\ref{subsec:sete-passos}) produz uma lista ordenada de segmentos espaciais (trechos de corte ou deslocamentos vazios). O ponto final de um elemento coincide geometricamente com a coordenada inicial do elemento subsequente. Essa continuidade inviabiliza a aplicação direta de operadores de busca local clássicos sobre o vetor de resultados. A realocação isolada de posições rompe a cadeia em coordenadas distintas e corrompe a integridade física das peças processadas. 
+
+Para estruturar um refinamento válido, a modificação deve atuar sobre as variáveis determinísticas subjacentes ao modelo formativo, exigindo o recálculo do vetor de caminho a cada iteração. O espaço de viabilidade compreende quatro decisões base: (a) a determinação da raiz de percurso; (b) a ordem de visitação dos nós adjacentes; (c) a seleção do vértice de entrada no contorno; e (d) a malha topológica da árvore geradora que sustenta a travessia.
+
+\subsection{Reavaliação das restrições de vizinhança}
+\label{subsec:ablacao-antiga}
+
+A literatura associada aponta que intervenções locais restritas (tais como a enumeração exaustiva de raízes ou permutações isoladas da ordem de filhos) tendem a ocasionar oscilações apenas marginais na função objetivo. Esse comportamento sugere estagnação prematura em ótimos locais quando a vizinhança de exploração permanece limitada a um único nó ou decisão topológica por vez. O escape prático dessas armadilhas requer uma perturbação sistêmica que altere ordenamentos e ramificações cruzadas de maneira simultânea, característica ausente nos operadores puramente locais testados em versões preliminares da modelagem geométrica.
+
+\subsection{Operadores lógicos de otimização}
+\label{subsec:busca-nova}
+
+A otimização de instâncias abstratas aplica três mecanismos sistêmicos interligados sobre a ordem de visitação. Inicialmente, o sistema emprega programação dinâmica para a seleção ótima do ponto representante de cada polígono. Esse procedimento identifica o candidato que minimiza o ciclo completo da matriz, preservando as restrições de dependência atestadas pelo mecanismo de menor ancestral comum (LCA, Seção~\ref{subsec:lca}). Na sequência, operadores do tipo Or-opt e 2-opt reordenam o sequenciamento de transição global. O método Or-opt realoca subcadeias inteiras no vetor processual, enquanto o operador 2-opt inverte a direção de leitura de fragmentos lógicos. Devido à acentuada assimetria dos deslocamentos em cenários com precedência restritiva, o algoritmo dispensa atalhos computacionais simplificados e recalcula explicitamente o custo total dos segmentos transpostos. Para concluir o ciclo, uma busca local iterada (ILS) aciona perturbações dispersas assim que os operadores anteriores convergem. O mecanismo particiona o caminho e recombina as porções de forma cruzada (movimento de dupla ponte), o que viabiliza o salto direcional para novos subespaços de solução com baixa probabilidade de regressão imediata.
+
+\subsection{Eficácia sobre as instâncias do PCGTSPLIB}
+\label{subsec:resultado-pcgtsplib-local}
+
+A robustez metodológica do conjunto refinador evidencia-se ao submetê-lo diretamente às 33 instâncias oficiais do PCGTSPLIB (Seção~\ref{sec:config-experimental}). Esse ensaio expõe o núcleo algorítmico a matrizes estritamente não métricas (marcadas por elevada assimetria e frequentes violações da desigualdade triangular), descartando as propriedades de contenção do domínio original. A Tabela~\ref{tab:progressao-busca-local} resume os impactos registrados com a introdução escalonada dos operadores nessa bateria de testes.
+
+\begin{table}[ht]
+\centering
+\caption{Projeção sequencial da busca local nas 33 instâncias reais do PCGTSPLIB.}
+\label{tab:progressao-busca-local}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Estágio avaliado & Gap médio & Mediana & Gap mín. & Gap máx. & Vitórias \\
+\midrule
+Construção original & $+187{,}6\%$ & $+115{,}5\%$ & $+10{,}1\%$ & $+1302{,}3\%$ & $0/33$ \\
++ DP exata & \multicolumn{4}{c}{(redução isolada de $2{,}14\%$ sobre a etapa anterior)} & -- \\
++ 2-opt e Or-opt & $+36{,}1\%$ & $+20{,}7\%$ & $-3{,}7\%$ & $+189{,}4\%$ & $1/33$ \\
++ ILS adaptativo & $\mathbf{+3{,}0\%}$ & $\mathbf{+0{,}7\%}$ & $\mathbf{-5{,}5\%}$ & $+28{,}3\%$ & $\mathbf{7/33}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os índices reunidos na Tabela~\ref{tab:progressao-busca-local} demonstram que a busca local eliminou aproximadamente $98\%$ do desvio percentual originário registrado contra o classificador de referência genérico (reduzindo o intervalo médio de $+187{,}6\%$ para $+3{,}0\%$). O ganho de desempenho ocorreu sob estrita equalização orçamentária computacional (restrita ao patamar de três segundos por simulação), mantendo comparações justas de infraestrutura. A varredura confirma a adequação da implementação iterativa em lógicas restritivas densas, alcançando zero violações de precedência mesmo em ramificações complexas compostas por milhares de regras interligadas.
+
+\subsection{Otimização nas instâncias geométricas}
+\label{subsec:busca-local-lcpp}
+
+A aplicação direta de ordenações lineares negligencia a característica intercalada pertinente à malha LCPP. No domínio bidimensional estrito, subentidades colineares (elementos que tangenciam pontualmente a fronteira do polígono pai) são resolvidas durante a travessia central a custo logístico nulo. O achatamento estrutural dessa condição linearizaria as matrizes e suprimiria uma eficiência intrínseca aos percursos de alta densidade de agrupamento. Consequentemente, o ajuste geométrico exige abordagens dedicadas à reformulação topológica primária da árvore geradora.
+
+O processo de refinamento geométrico combina três mecanismos adaptados à estrutura física. Primeiro, o algoritmo computa a verdadeira árvore geradora mínima (MST) sobre o grafo completo, substituindo a floresta gulosa subjacente e liberando conexões de restrição aliviada. Em seguida, um procedimento iterativo de troca de arestas (\emph{edge-swap}) avalia substituições pontuais entre os ramos da malha, filtrando previamente os candidatos vizinhos pelo menor peso bruto para mitigar a explosão combinatória clássica de abordagens exaustivas. Por fim, uma perturbação topológica inspirada no método ILS remove e reconecta arestas de forma pseudoaleatória para induzir o escape de ótimos locais de peso sem invalidar a formatação global. Importa ressaltar que o escopo dessa otimização apresenta limitações físicas absolutas: a fração atribuível aos deslocamentos em vazio raramente excede a marca de $1\%$ do tempo total de processo nas matrizes analisadas, sendo o dispêndio principal atrelado à velocidade inalterável de corte físico das bordas.
+
+A Tabela~\ref{tab:busca-local-lcpp} documenta os reflexos logísticos promovidos pela incorporação da otimização orientada nos agrupamentos padronizados submetidos ao estudo.
+
+\begin{table}[ht]
+\centering
+\caption{Desempenho da heurística global pós-refinamento frente ao algoritmo PCGLNS.}
+\label{tab:busca-local-lcpp}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Categoria & $n$ & Gap inicial & Gap final & Vit. inicial & Vit. final \\
+\midrule
+\texttt{regular} & 50 & $-0{,}84\%$ & $-0{,}86\%$ & $50/50$ & $50/50$ \\
+\texttt{irregular} & 50 & $-0{,}68\%$ & $-0{,}69\%$ & $50/50$ & $50/50$ \\
+\texttt{hole} ($\Pi$) & 50 & $-0{,}07\%$ & $\mathbf{-0{,}30\%}$ & $36/50$ & $\mathbf{50/50}$ \\
+ESICUP & 132 & $-0{,}64\%$ & $-0{,}68\%$ & $132/132$ & $132/132$ \\
+\midrule
+Total & 282 & $-0{,}58\%$ & $\mathbf{-0{,}65\%}$ & $268/282$ & $\mathbf{282/282}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A inspeção dos dados dispostos na Tabela~\ref{tab:busca-local-lcpp} sinaliza a estabilização das ineficiências outrora remanescentes na classe de precedência complexa (a matriz \texttt{hole}). A intervenção mitigou as vulnerabilidades de encadeamento e assegurou vitórias logísticas nos 50 testes da categoria (suplantando a métrica base de 36 resoluções). A progressão exibe coerência sistêmica, pois cenários restritivos detêm maior volume de estruturas LCA dependentes passíveis de reestruturação por operadores flexíveis. No consolidado geral das 282 instâncias, a heurística unificada alcançou superação incondicional ($100\%$ de taxa de vantagem) perante o método analisado, preservando integralmente o respeito às leis da física de separação de materiais na travessia perimetral.

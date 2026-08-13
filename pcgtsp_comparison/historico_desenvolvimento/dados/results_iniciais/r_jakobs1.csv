@@ -1,0 +1,2 @@
+gap_pct,instance,n_groups,n_precedence_pairs,our_fo,our_prec_checked,our_prec_violations,our_time_s,pcglns_fo,pcglns_n_cities,pcglns_ok,pcglns_prec_checked,pcglns_prec_violations,pcglns_solver_time_s
+6.69,jakobs1_sep.txt,25,0,23.19749999999999,0,0,1.106,24.75,167,True,0,0,1.272

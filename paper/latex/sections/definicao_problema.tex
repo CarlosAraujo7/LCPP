@@ -1,0 +1,81 @@
+\section{Definição do Problema}
+\label{sec:definicao-problema}
+
+O estabelecimento formal do problema de planejamento de trajetórias exige a delimitação de suas restrições operacionais e propriedades geométricas. O detalhamento das variáveis envolvidas e a estruturação matemática orientam a modelagem em grafos e fundamentam a convergência com formulações estabelecidas na literatura de roteamento.
+
+\subsection{Escopo e premissas}
+
+Este trabalho aborda o processo de corte a laser bidimensional sobre um layout de aninhamento fixo. O objetivo consiste em construir um caminho executável que processe todos os contornos exigidos e minimize o tempo total de produção sob restrições tecnológicas. As decisões contínuas (como a escolha do ponto de perfuração ao longo de uma borda) são discretizadas em candidatos finitos, o que induz um modelo de roteamento generalizado. A modelagem adota seis premissas fundamentais. Inicialmente, as peças correspondem a polígonos simples (possivelmente não convexos) com interiores disjuntos dois a dois, enquanto os furos são polígonos simples estritamente contidos em seus respectivos polígonos externos (A1). O cabeçote executa deslocamentos em vazio (laser desligado) e movimentos de corte (laser ligado). A perfuração apresenta custo fixo $\tau_p \ge 0$ por corte contínuo, o processamento ocorre a velocidade constante $v_c > 0$ e os deslocamentos em vazio dependem do movimento sincronizado dos eixos ortogonais (A2). Cada contorno é processado uma única vez em um movimento contínuo (A3). Os eixos lineares operam de forma independente, de modo que o tempo de um deslocamento em vazio resulta da velocidade do eixo mais lento (A4). Consequentemente, o tempo de deslocamento obedece à distância de Chebyshev ($L_\infty$) ou à sua variante ponderada quando as velocidades máximas dos eixos diferem (A5). Por fim, assume-se que o aninhamento é factível para corte, sem sobreposição de interiores e com contenção apropriada dos furos (A6).
+
+\subsection{Entidades e precedência}
+
+Seja $\mathcal{P}$ o conjunto finito de peças. Cada $p \in \mathcal{P}$ compreende um polígono externo $B_p$ e um conjunto (possivelmente vazio) de furos $H_{p,1}, H_{p,2}, \ldots$ estritamente contidos em $B_p$. O conjunto de contornos a cortar é
+\[
+  \mathcal{C} = \{B_p : p \in \mathcal{P}\} \cup \{H_{p,h} : p \in \mathcal{P},\, h \ge 1\}.
+\]
+Para um contorno $i \in \mathcal{C}$, o termo $\partial i$ denota a sua fronteira e $L_i$ o seu perímetro.
+
+A precedência assume a forma de uma ordem parcial $\Pi \subseteq \mathcal{C} \times \mathcal{C}$, com $(u,v) \in \Pi$ se e somente se $u$ está estritamente contido em $v$ (quando $u$ é um furo da peça delimitada por $v$). Essa relação induz um grafo acíclico direcionado que codifica a regra operacional de processar furos antes do contorno externo. Um caminho de corte factível requer o processamento de todo $u$ que precede $v$ antes da separação de $v$.
+
+\subsection{Cinemática e tempo}
+
+Para cada $i \in \mathcal{C}$, seleciona-se um ponto de perfuração $s_i \in \partial i$. Sob a premissa A2, o tempo de corte de $i$ equivale a
+\[
+  T_i^{\mathrm{cut}} = \frac{L_i}{v_c} + \tau_p,
+\]
+um valor independente da ordem global após a fixação dos $(s_i)_{i \in \mathcal{C}}$. Considerando velocidades de eixo idênticas $v_x = v_y = v_a$, a distância de Chebyshev entre os pontos $p$ e $q$ no plano corresponde a $\|p-q\|_\infty = \max\{|x_p-x_q|,\,|y_p-y_q|\}$, o que resulta em um tempo de deslocamento em vazio de $c(p,q) = \|p-q\|_\infty / v_a$. Quando as velocidades máximas diferem, aplica-se a métrica ponderada $c(p,q) = \max\{|x_p-x_q|/v_x,\; |y_p-y_q|/v_y\}$. Com base nas restrições de A2 a A5, o tempo total de operação decompõe-se na soma
+\[
+  T_{\mathrm{total}} = \sum_{i \in \mathcal{C}} \left(\frac{L_i}{v_c} + \tau_p\right) +
+  \sum_{(i,j)\ \mathrm{consecutivos}} c_{ij},
+\]
+e como o primeiro termo permanece constante para percursos factíveis (dados os pontos $s_i$), a minimização de $T_{\mathrm{total}}$ equivale a minimizar o tempo total de deslocamento em vazio mensurado pela métrica de Chebyshev.
+
+\subsection{Discretização de coordenadas}
+
+A modelagem de pontos de perfuração como decisões contínuas requer a aproximação de cada $\partial i$ por um conjunto finito de candidatos $S_i = \{s_{i1}, \ldots, s_{i|S_i|}\} \subset \partial i$. A escolha discreta de exatamente um $s_{ik} \in S_i$ por contorno define um grupo representativo e caracteriza o problema de roteamento generalizado. Transformações canônicas permitem reduzir esse modelo a um percurso assimétrico com restrições sobre um grafo expandido.
+
+\subsection{Modelos matemáticos}
+
+A formulação geométrica define um grafo direcionado $G=(V,A)$ com $V=\mathcal{C}$ no caso de candidato único e $V = \bigcup_{i\in\mathcal{C}} S_i$ (com rótulos de grupo) no cenário multicandidato. Os custos de arco $c_{ij}$ seguem a métrica de Chebyshev e assumem $c_{ij}=+\infty$ para proibir transições tecnologicamente inseguras. A relação de precedência $\Pi$ transita dos contornos originais aos seus representantes selecionados.
+
+A primeira formulação (ATSP com precedência tipo MTZ) emprega variáveis binárias $y_{ij}\in\{0,1\}$ para indicar se $j$ sucede imediatamente $i$ e variáveis contínuas $u_i \in \{1,\ldots,|V|\}$ para gerenciar a ordem de visita. A função objetivo minimiza o custo total de transição
+\begin{align}
+  \min \quad & \sum_{i\in V}\sum_{j\in V\setminus\{i\}} c_{ij}\, y_{ij} \\
+  \text{s.a.} \quad & \sum_{j} y_{ij} = 1 \quad \forall i \quad \text{(um sucessor)} \\
+  & \sum_{j} y_{ji} = 1 \quad \forall i \quad \text{(um predecessor)} \\
+  & u_i - u_j + |V|\,y_{ij} \le |V|-1 \quad \forall i\ne j \quad \text{(eliminação MTZ)} \\
+  & u_u + 1 \le u_v \quad \forall (u,v)\in\Pi \quad \text{(precedência)}
+\end{align}
+Variantes de depósito acomodam ciclos hamiltonianos fechados através da origem $h$ da máquina, caminhos hamiltonianos abertos a partir de $h$ e caminhos com destino predefinido.
+
+A segunda formulação (fluxo de commodity única ou OCF) substitui as restrições de subciclo por variáveis de fluxo $f_{ij}\ge 0$, as quais respeitam a conservação em cada nó com o depósito $r$ atuando como fonte. As capacidades operam sob o limite $0 \le f_{ij} \le (|V|-1)\,y_{ij}$ e preservam a função objetivo e as exigências de precedência originais. A abordagem baseada em fluxo evita inequações de corte exponenciais e produz uma relaxação linear polinomialmente dimensionada \citep{oncan2009comparative}, configurando o mecanismo de base adotado na presente pesquisa. A reformulação integral como o \emph{Cutting Path Determination Problem} (CPDP) sobre um grafo completo $G=(V,E)$ com arestas obrigatórias $R \subseteq E$ assume que toda aresta obrigatória será percorrida no máximo uma vez em cada direção. O modelo busca o subgrafo euleriano de custo mínimo que cubra toda aresta obrigatória em ao menos uma orientação. O sistema inteiramente parametrizado integra balanço euleriano ($\sum_u y_{uv} = \sum_w y_{vw}$ para todo $v$), cobertura mínima ($y_{uv}+y_{vu}\ge 1$ para toda aresta obrigatória $\{u,v\}$) e conectividade atestada por um fluxo enraizado em $r$.
+
+\subsection{Complexidade teórica}
+
+O problema de decisão subjacente pertence à classe NP, visto que qualquer caminho candidato permite validação algorítmica em tempo polinomial. A classificação NP-difícil decorre de reduções diretas de problemas conhecidos. Sem precedência, com um candidato por contorno e custos métricos baseados na distância de Chebyshev, a otimização reduz-se ao ATSP métrico. Com a introdução da precedência, instâncias do \emph{Sequential Ordering Problem} (SOP) são absorvidas integralmente pela formulação. Três regimes restritos apresentam complexidade polinomial. O primeiro envolve ordem total $\Pi$ com um único candidato por contorno sob avaliação linear de custo. O segundo admite ordem total com múltiplos candidatos e encontra solução através da programação dinâmica em cadeia sobre as opções em $S_i$. O terceiro abrange instâncias de tamanho absoluto delimitado por uma constante limitante.
+
+\subsection{Interseção estrutural}
+\label{subsec:triangulo}
+
+O modelo de roteamento de nós com precedência caracteriza uma instância do PCGTSP \citep{salman2020precedence}. Os conjuntos $S_i$ representam os agrupamentos e a ordem parcial $\Pi$ estabelece as precedências lógicas, enquanto os valores $c_{ij}$ determinam os custos restritos à métrica geométrica. Na perspectiva da reformulação euleriana, a cobertura sequencial orientada por dependências operacionais converte a problemática a um arranjo restrito do \emph{Hierarchical Chinese Postman Problem} (HCPP), cujas aplicações em operações térmicas remontam ao trabalho de \citet{dror1987postman}.
+
+\begin{proposition}[LCPP como interseção]
+\label{prop:triangulo}
+Toda instância do LCPP regida pelas premissas A1 a A6 admite duas representações complementares. A primeira estrutura-se em um roteamento sobre nós como instância do PCGTSP por meio da discretização dos pontos de perfuração em grupos $S_i$ e precedência $\Pi$ aplicável aos representantes. A segunda manifesta-se em um roteamento sobre arestas equivalente a uma instância do HCPP pela transposição da mesma precedência $\Pi$ aos contornos obrigatórios da reformulação euleriana. Sob a condição $\Pi = \emptyset$ (ausência de furos ou ignorância deliberada da precedência), ambas as topologias degeneram para o \emph{Rural Postman Problem} (RPP), um problema análogo previamente explorado para planejamentos de corte bidimensional por \citet{silva2019exact} e \citet{rodrigues2012cutting}.
+\end{proposition}
+
+\begin{proof}[Prova]
+A equivalência com o PCGTSP decorre diretamente dos parâmetros constituintes. A requisição por visita única a um agrupamento representativo $S_i$ e a restrição de ordenação parcial $\Pi$ sobre esses grupos contemplam inteiramente o conceito estabelecido por \citet{salman2020precedence}. O percurso factível equivale a uma escolha específica $(s_i)_{i \in \mathcal{C}}$ submetida a uma ordenação consistente, constituindo uma resolução válida de PCGTSP de mesmo custo inerente. 
+
+A assimilação como arranjo HCPP requer que o modelo euleriano adote arestas obrigatórias $R$ representadas por saltos de custo constante $T_i^{\mathrm{cut}}$. No contexto restrito a candidato único ($|S_i|=1$), consolida-se uma aresta por polígono associada à hierarquia descrita na relação $\Pi$. Excetuando a eventualidade de interseções marginais em vértices do perímetro, as arestas do subconjunto $R$ conectam-se invariavelmente a movimentações em vazio em suas extremidades, assegurando de maneira inerente a continuidade expressa na premissa A3. O modelo generalizado suporta múltiplos candidatos por meio de conexões paralelas redundantes sob a obrigação de exclusividade mútua no trajeto global (configurando o arranjo lógico do HCPP generalizado). 
+
+\emph{Observação 1 (caso não genérico).} Eventos de vértices espaciais coincidentes entre objetos distintos elevam a cardinalidade nodal local e inviabilizam temporariamente a afirmação de contiguidade obrigatória na formulação matemática contínua. Contudo, essa característica restringe-se exclusivamente ao tratamento analítico exato. O projeto algorítmico concebido resolve o sequenciamento elemento a elemento, resguardando o princípio de operação unificada independentemente de contingências lógicas da matriz de adjacências.
+
+Na ausência estrita de hierarquia limitante ($\Pi=\emptyset$), o GTSP isolado e a cobertura mínima sobre os subgrafos obrigatórios unificam os paradigmas matemáticos. A conversão reflete as mesmas estruturas computacionais delineadas sob as definições de RPP generalizado, confirmando as observações registradas pela literatura pertinente e estabelecendo um elo de transição analítico robusto.
+\end{proof}
+
+A disposição formal do LCPP na convergência do PCGTSP e do HCPP carece de menções consolidadas na literatura. Os estudos poliédricos subjacentes de \citet{khachay2023precedence} e o referencial generalista sobre estratégias discretas de \citet{khachay2024discrete} excluem correlações topológicas voltadas a estruturas de arestas. A modelagem dual proposta assegura utilidade operacional imediata. O algoritmo heurístico padronizado de resolução (PCGLNS) torna-se o modelo analítico apropriado de referência. Adicionalmente, as estratégias apresentadas demonstram robustez para lidar diretamente com as restrições lógicas do PCGTSPLIB em experimentações teóricas desvinculadas das variáveis bidimensionais, fundamentando uma etapa complementar de verificações empíricas.
+
+\subsection{Convergência teórica}
+
+A fundamentação do processo reduz as variáveis produtivas a um modelo geométrico com diretrizes restritas de precedência. A restrição de opções de acesso configura um sistema compatível com arquiteturas complexas de roteamento aplicadas a arranjos assimétricos ou eulerianos modificados. Essa consolidação, parametrizada na dependência de deslocamentos em vazio mensurados sob o viés da distância de Chebyshev, guia o desenvolvimento heurístico subsequente e fundamenta a comparação metódica estipulada em protocolos experimentais robustos delineados nas análises comparativas do estudo.

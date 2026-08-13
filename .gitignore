@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# LaTeX (artefatos de build, regenerados por pdflatex/bibtex)
+paper/latex/*.aux
+paper/latex/*.log
+paper/latex/*.bbl
+paper/latex/*.blg
+paper/latex/*.out
+paper/latex/*.synctex.gz
+paper/latex/*.fls
+paper/latex/*.fdb_latexmk
+paper/latex/sections/*.aux
+
+# PDF de terceiros (nao redistribuir; ver paper/referencias_pcgtsp/)
+paper/referencias_pcgtsp/
+
+# Julia (PCGLNS) - manter Project.toml, ignorar ambiente local
+external_tools/pcglns/Manifest.toml
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# arquivos de teste da verificacao de integridade (sandbox nao permite excluir apos criar)
+/teste_raiz.txt
+/src/teste_src.txt
+/paper/arquivo_teste.txt

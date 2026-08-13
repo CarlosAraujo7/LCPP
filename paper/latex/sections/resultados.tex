@@ -1,0 +1,200 @@
+\section{Resultados e Discussão}
+\label{sec:resultados}
+
+Esta seção reporta os achados empíricos e o desempenho computacional da estratégia híbrida proposta. Inicialmente, detalham-se os resultados obtidos no conjunto principal de instâncias sintéticas, seguidos pela avaliação em instâncias clássicas da literatura. Posteriormente, investigam-se os impactos estruturais e os limites orçamentários temporais sobre a eficácia da busca local iterada.
+
+\subsection{Desempenho no conjunto de instâncias próprias}
+\label{subsec:resultado-282}
+
+A Tabela~\ref{tab:resultado-282-final} consolida as métricas da primeira fase experimental. A heurística mapeou as instâncias para o modelo PCGTSP (Seção~\ref{sec:definicao-problema}) e aplicou o ciclo de busca local (Seção~\ref{subsec:busca-local-lcpp}). Em seguida, o desempenho da estratégia foi comparado com a metaheurística PCGLNS \citep{smith2017glns} em 282 instâncias (Seção~\ref{subsec:instancias}) sob orçamentos temporais equivalentes (Seção~\ref{sec:config-experimental}). As extensões analíticas para domínios externos e matrizes abstratas constam nas seções subsequentes.
+
+\begin{table}[ht]
+\centering
+\caption{Desempenho da heurística proposta frente ao PCGLNS nas 282 instâncias próprias.}
+\label{tab:resultado-282-final}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Categoria & $n$ & Gap médio & Gap mín. & Gap máx. & Vitórias \\
+\midrule
+\texttt{regular} (formas convexas) & 50 & $-0{,}86\%$ & $-1{,}62\%$ & $-0{,}57\%$ & $50/50$ \\
+\texttt{irregular} (contornos não convexos) & 50 & $-0{,}69\%$ & $-0{,}86\%$ & $-0{,}48\%$ & $50/50$ \\
+\texttt{hole} (com restrições de precedência $\Pi$) & 50 & $-0{,}30\%$ & $-0{,}65\%$ & $-0{,}02\%$ & $50/50$ \\
+ESICUP (\texttt{\_pack}/\texttt{\_sep}) & 132 & $-0{,}68\%$ & $-1{,}22\%$ & $-0{,}31\%$ & $132/132$ \\
+\midrule
+Total & 282 & $\mathbf{-0{,}65\%}$ & $-1{,}62\%$ & $-0{,}02\%$ & $\mathbf{282/282~(100\%)}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O desvio relativo atende à formulação $\Delta = (\mathrm{FO}_{\text{heurística}} - \mathrm{FO}_{\text{PCGLNS}}) / \mathrm{FO}_{\text{PCGLNS}} \times 100$, na qual índices negativos expressam vantagem da solução proposta. A heurística obteve resultados superiores em todas as 282 instâncias aferidas. O ganho relativo situou-se em faixas marginais (entre $-0{,}3\%$ e $-0{,}9\%$ por categoria), o que sugere estabilidade entre disposições adensadas e expandidas. O cotejo direto entre representações empacotadas (\emph{packing}) e espaçadas (\emph{separated}) em 141 subamostras apontou distinção matemática reduzida (médias de $-0{,}625\%$ ante $-0{,}669\%$). Embora o teste não-paramétrico de Wilcoxon tenha indicado significância estatística ($p=2{,}4\times10^{-5}$), a diferença prática revela-se marginal no contexto da manufatura. A amplitude discreta do avanço decorreu de fatores estruturais (Seção~\ref{subsec:busca-local-lcpp}): o tempo despendido em transições vazias raramente ultrapassou $0{,}467\%$ do processamento total. O teste de Wilcoxon de amostra unificada confirmou a significância estatística da superioridade global ($p=5{,}4\times10^{-48}$, tamanho do efeito $r=-1{,}00$).
+
+O estudo submeteu os resultados numéricos a uma revisão externa independente, com retificação da valoração global por meio da concatenação vetorial bruta, abstraindo sub-rotinas restritivas. A verificação validou a cobertura contínua dos componentes sem falhas estruturais e confirmou o respeito integral aos princípios dimensionais de precedência $\Pi$.
+
+\subsection{Desempenho no conjunto da literatura ESICUP}
+\label{subsec:resultado-literatura50}
+
+O terceiro conjunto experimental (Seção~\ref{subsec:instancias}) englobou 50 matrizes clássicas da coleção ESICUP, previamente utilizadas por \citet{junior2023evolutionary} em avaliações de roteamento. O algoritmo PCGLNS processou essas matrizes para permitir a comparação direta. O acervo apresentou sobreposições lógicas com estruturas simuladas em etapas anteriores (cinco das 25 formações espaçadas partilharam bases originais de processamento, conforme a Seção~\ref{subsec:instancias}), o que exige precaução contra cruzamentos estatísticos dependentes. O método excluiu quatro amostras de compactação por degenerarem em instâncias de componente único, resultando em 46 elementos válidos para análise.
+
+\paragraph{Efeito do refinamento}
+A Tabela~\ref{tab:ablacao-literatura50} sumariza o impacto da malha otimizadora nas instâncias ESICUP, comparando as etapas construtivas de base (processo original) e pós-processamento lógico (MST, substituição de arestas e ILS estendido).
+
+\begin{table}[ht]
+\centering
+\caption{Eficiência do núcleo otimizador restritivo vs.\ PCGLNS em matrizes documentadas.}
+\label{tab:ablacao-literatura50}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Disposição base & $n$ & Gap inicial & Gap consolidado & Vitórias primárias & Vitórias finais \\
+\midrule
+\emph{packing} (condensado) & 21 & $+0{,}88\%$ & $+0{,}98\%$ & $10/21$ & $10/21$ \\
+\emph{separated} (espaçado) & 25 & $+0{,}43\%$ & $+0{,}47\%$ & $14/25$ & $13/25$ \\
+\midrule
+Total & 46 & $+0{,}64\%$ & $+0{,}70\%$ & $24/46$ & $23/46$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os resultados diferiram da eficiência observada no acervo sintético (Seção~\ref{subsec:busca-local-lcpp}). Nas instâncias clássicas, a estrutura refinadora não gerou avanços globais. Em 30 simulações, o resultado final permaneceu idêntico ao do ciclo construtivo inicial. Sete instâncias registraram progressões numéricas marginais, enquanto nove sofreram recuos sutis. O teste de Wilcoxon ($p=0{,}322$) indicou ausência de diferença estatística. A substituição da ramificação original pela árvore geradora mínima diminuiu a magnitude perimetral absoluta, mas não assegurou arranjos sequenciais sistematicamente melhores para a intercalação logística.
+
+\paragraph{Limitações da busca local sob restrição de tempo}
+A ausência de retorno substancial na base ESICUP não decorreu de carência do espaço de otimização teórica. As avaliações mostraram que, nessas matrizes, o deslocamento em vazio ocupou, em média, $1{,}32\%$ do tempo operativo total (atingindo $8{,}65\%$ no leiaute \texttt{trousers}/\emph{packing}). Esse patamar superou os $0{,}467\%$ registrados nas malhas sintéticas próprias, indicando uma viabilidade matemática inexplorada pela busca local iterativa.
+
+O baixo desempenho relacionou-se diretamente a restrições no tempo de execução. O monitoramento registrou decréscimos severos na taxa de avaliações: instâncias simples permitiram milhares de simulações (como as 1.653 iterações na \texttt{dighe2}), ao passo que matrizes com mais de 45 agrupamentos poligonais limitaram-se a intervalos nulos ou unitários de avaliação. Esse fenômeno assemelhou-se ao ocorrido nas maiores instâncias sintéticas (como a \texttt{han100}). A reconstrução da topologia em cascata para validar componentes hierárquicos e estruturas de menor ancestral consumiu mais de $81\%$ da execução (conforme medições via \texttt{cProfile}). Logo, a restrição de tempo desfavoreceu a amostra ESICUP devido à alta densidade de limites geométricos do agrupamento analisado.
+
+O avaliador processou duas estratégias sucessivas de mitigação de tempo computacional (mantendo a formulação estrutural pregressa intacta para análises de comparação). O conjunto validador executou 118 conferências rigorosas englobando 59 matrizes de hierarquia condicional extraídas das subdivisões (I) e (III), aplicadas sob topologias divergentes de árvore. Os testes homologaram equivalência de desfechos em $100\%$ das aplicações (restituição nula de diferença em métrica de função objetivo perante o gerador originário). O primeiro módulo extraiu, por transposição \emph{hoisting} para fora do ciclo primário avaliativo, averiguações de cruzamento geométrico supérfluas. A complementação sucessiva caracterizou estatisticamente as topologias transicionais submetidas às comparações sequenciais ($97\%$ da malha convergia ao teste pontual ou avaliação entre segmentos binários), substituindo processos dependentes das validações distanciadas e de contenção referenciadas na biblioteca Shapely por operações numéricas de aritmética analítica estrita, recorrendo ao ferramental originário unicamente nas exceções residuais. Ambas as mitigações preservaram a consistência teórica, garantindo reduções tangíveis de processamento. A segunda estratégia reduziu os custos operacionais intrínsecos de transposição com prioridade em margens próximas de $15\%$ (aferição reportada no agrupamento \texttt{trousers}/\emph{packing}), além de promover retração na requisição de recursos externos entre $6\%$ e $8\%$.
+
+A averiguação direta (antes e depois do refinamento limitante) em nove instâncias representativas apontou estagnação operacional nas frequências de perturbação ativas do módulo restritivo, reportando oscilação neutra (as reavaliações atestaram que os acionamentos cíclicos \emph{kicks} em malhas de impacto acentuado convergiam para atuação unitária ao longo do processamento). O detalhamento algorítmico diagnosticou a barreira formacional fundamental: a varredura orientada à permuta por conexões (reportada pela Tabela~\ref{tab:progressao-busca-local}) incide em repetição recorrente ao final de cada iteração da rotina de escape (ILS), impondo penalização progressiva associada à amplitude das arestas da árvore multiplicada pelas ocorrências de avaliação ramificada, denotando dispêndio de recurso não atrelado à barreira fixa. No transcorrer das aplicações com multiplicidade acentuada de núcleos poligonais limitantes, a operação devorou a fração dominante das restrições temporais ($3\mathrm{s}$) durante as incursões preliminares sistêmicas. Consequentemente, a otimização fracionária dos elementos singulares isolados, ainda que expressiva percentualmente, não suprimiu a demanda agregada exponencial derivada do porte da malha. Perspectivas analíticas submetidas para trabalhos futuros (Seção~\ref{sec:conclusao}) sugerem atuar perante parametrizações regulatórias voltadas a espaçar as incidências corretoras complementares nas aplicações massivas.
+
+A interpretação consubstanciada da coleta terminal (Tabela~\ref{tab:literatura50}) sinaliza conduta \textbf{competitiva, sem proeminência inconteste} do arranjo heurístico face à consolidação analítica expressa pela PCGLNS na exploração não dependente, conferindo diagnóstico analítico balanceado frente aos agrupamentos isolados base (I). Os registros ponderam inferências baseadas no desempenho integral ($282/282$), atestando transversalidade na amostra testada, acompanhada da ressalva documentada referente às dependências estruturais coligadas apontadas (Seção~\ref{subsec:instancias}) e ao patamar limitante não condizente com a proposição teórica apurada na fase aplicativa secundária local.
+
+\begin{table}[ht]
+\centering
+\caption{Heurística combinada orientada face PCGLNS sobre 50 avaliações lógicas literárias ESICUP (46 registros admitidos; exclusão isolada de GTSP irrestrito pontual).}
+\label{tab:literatura50}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Agrupamento Avaliativo & $n$ & Diferença MD & Indicador Mediano & Valor Wilcoxon $p$ & Impacto \emph{r} & Ocorrências (Vitórias) \\
+\midrule
+\emph{packing} (condensado) & 21 & $+0{,}98\%$ & $0{,}00\%$  & $0{,}295$ & $+0{,}27$ & $10/21$ \\
+\emph{separated} (espaçado) & 25 & $+0{,}47\%$ & $-0{,}05\%$ & $0{,}339$ & $+0{,}22$ & $13/25$ \\
+\midrule
+Totalização Global      & 46 & $+0{,}70\%$ & $-0{,}03\%$ & $0{,}132$ & $+0{,}26$ & $23/46$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O registro central ($-0{,}03\%$) consolida a margem restrita inerente de equivalência operacional métrica, à medida que a flutuação tendenciosa apurada ($+0{,}70\%$) resulta das incidências pontuais extremadas restritas (\texttt{trousers} agregando $+8{,}96\%$ em subordinação condensada e formatação \texttt{shapes2} aferindo $+4{,}25\%$ perante configuração separada). A validação por Wilcoxon isenta o modelo da anulação estrita da hipótese de empate avaliativo ($p=0{,}132$ global e subordinação $p>0{,}29$ em matriz segregada). O distanciamento percentual das formulações propostas não exibe constatação estatística conclusiva na coletânea analisada. Na apuração sequencial nominal absoluta, as formulações reportaram leve oscilação ao cenário promissor (23 incidências contrapõem-se a 21 apurações restritivas, acrescidas das duas equivalências nulas), cujos retrocessos de grande magnitude apuraram as vantagens residuais quantitativas.
+
+O arranjo restrito avaliado (confronto \emph{packing} vs.\ \emph{separated}) não reproduziu a consistência do modelo basal (I). O cruzamento comparativo estruturado ($n=21$ cenários transicionais processáveis perante o avaliador nas topologias divergentes) não anulou a probabilidade associada à igualdade de convergências processuais (flutuações medianas limitantes apuradas em $+0{,}98\%$ e $+0{,}63\%$ sob chancela de $p=0{,}89$ em avaliador paramétrico). A defasagem em ralação à magnitude estatística restrita apurada originariamente do núcleo I ($p=2{,}4\times10^{-5}$) alinha-se ao perfil documentado: o agrupamento primário ($n=282$), dotado de uniformidade de comportamento lógico sequencial e extensão analítica abrangente, processa estabilidades dimensionais inalcançáveis pelo modelo enxuto e não linear analisado no módulo III.
+
+A auditoria aferiu as 50 configurações procedimentais sob os rigores operacionais estabelecidos pregressamente: inexistência de conflitos inerentes a $\Pi$ (a matriz associada pontual exclusiva avaliada no modelo relacional correspondente a \texttt{instance\_\allowbreak{}artificial\_\allowbreak{}01\_\allowbreak{}26pol\_\allowbreak{}hole} consolidou a manutenção total correspondente nos seus 13 laços em adensamento e nas 40 instâncias estruturais correlacionadas ao distanciamento), isenção total de violações arquiteturais construtivas (referentes a contornos sobrepostos, faltantes ou redundantes) e confirmação global de zero decréscimo atestado no cômputo referenciado metricamente processado em instância isolada.
+
+\subsection{Confiabilidade do mecanismo de restrição hierárquica}
+\label{subsec:resultado-precedencia}
+
+O mecanismo de precedência baseado em ancestral comum mais próximo (LCA, pormenores na Seção~\ref{subsec:lca}) foi validado quanto à factibilidade de $\Pi$ em todas as instâncias com furos deste trabalho, entre elas as 50 instâncias próprias da categoria \texttt{hole} (653 pares $\Pi$ no total), as duas instâncias com furo do conjunto (III) (as representações \emph{packing} e \emph{separated} de \texttt{instance\_\allowbreak{}artificial\_\allowbreak{}01\_\allowbreak{}26pol\_\allowbreak{}hole}, com 13 e 40 pares $\Pi$, respectivamente) e as 33 instâncias reais do PCGTSPLIB (Seção~\ref{subsec:resultado-pcgtsplib-local}), incluindo a instância com o maior número de pares de precedência simultâneos testada (\texttt{rbg109a}, 5.329 pares $\Pi$ entre 110 grupos). Em todos os casos, zero violações, tanto na construção original quanto na versão fortalecida pela busca local. A verificação foi refeita de forma independente do código da heurística (contagem de posição de primeiro e último corte de cada contorno, comparada contra os pares furo/polígono-pai detectados por contenção geométrica direta) em cada instância com furo dos conjuntos (I) e (III), não em uma amostra.
+
+\subsection{Sensibilidade métrica associada a densidades preordenadas}
+\label{subsec:sensibilidade-precedencia}
+
+Além de validar a factibilidade de $\Pi$, cabe perguntar se a estrutura do DAG de precedência afeta a magnitude do \emph{gap} contra o PCGLNS, não apenas sua viabilidade. Nas 59 instâncias dos conjuntos (I) e (III) com $\Pi$ não vazio (50 da categoria \texttt{hole} do conjunto (I), 9 do conjunto (III)), medimos, para cada uma, a densidade de precedência ($n_{\Pi}/n$, pares por polígono), a largura do DAG (tamanho da maior anticadeia, via teorema de Dilworth, calculada por fecho transitivo mais emparelhamento bipartido máximo no grafo de comparabilidade) e o número bruto de pares, correlacionando cada métrica (Spearman, sem assumir linearidade) contra $\Delta_{\text{PCGLNS}}$. As três correlacionam positivamente com significância estatística, o número de pares ($\rho=+0{,}435$, $p=0{,}0006$), a densidade ($\rho=+0{,}354$, $p=0{,}0059$) e a largura ($\rho=+0{,}347$, $p=0{,}0072$). Como o $\Delta$ nesse subconjunto já é predominantemente negativo (53 das 59 instâncias, a heurística vence), uma correlação positiva significa que precedência mais densa, mais larga ou mais numerosa tende a um $\Delta$ menos favorável à heurística proposta (menos negativo, ocasionalmente positivo), não uma inversão sistemática de sinal.
+
+Duas dessas três métricas, porém, exigem uma ressalva antes de qualquer leitura causal. Largura e número de pares são, nesta amostra, fortemente correlacionados com o próprio tamanho da instância ($\rho=+0{,}973$ e $\rho=+0{,}938$ com $n\_polygons$, respectivamente), quase indistinguíveis de uma medida de porte, não de estrutura de precedência em si. Já a densidade, por construção normalizada pelo tamanho, não compartilha essa confusão ($\rho=+0{,}006$ com $n\_polygons$, praticamente nula) e, ainda assim, correlaciona com o \emph{gap}, a leitura mais defensável desta ablação, pois mesmo controlando pelo porte da instância, precedência proporcionalmente mais densa associa-se a um resultado menos favorável à heurística proposta. Um mecanismo plausível, não comprovado aqui, apenas consistente com a observação, é que mais restrições de ordem por polígono reduzem o espaço de rearranjo disponível ao mecanismo de LCA (Seção~\ref{subsec:lca}) sobre a árvore de roteamento, o mesmo tipo de limitação de orçamento/espaço de busca já diagnosticada na Seção~\ref{subsec:resultado-literatura50} para instâncias grandes. A correlação é reportada honestamente como correlação, não como prova de causalidade, e outras variáveis não isoladas aqui (a geometria específica de cada layout, por exemplo) podem covariar com a densidade de precedência.
+
+\subsection{Significância estatística}
+\label{subsec:significancia}
+
+A vantagem da primeira frente (Tabela~\ref{tab:resultado-282-final}) é testada com um Wilcoxon signed-rank de uma amostra ($H_0$: mediana do $\Delta$ percentual $=0$), complementado por intervalo de confiança de 95\% via \emph{bootstrap} (20.000 reamostragens) e \emph{effect size} (correlação \emph{rank-biserial} pareada), seguindo a prática recomendada para comparação estatística de metaheurísticas \citep{derrac2011practical}. O resultado é conclusivo, com $p=5{,}4\times10^{-48}$ no total (entre $1{,}8\times10^{-15}$ e $2{,}1\times10^{-23}$ em cada uma das quatro categorias) e $r=-1{,}00$ em todos os recortes, o maior \emph{effect size} não paramétrico possível, consequência direta de $282/282$ vitórias sem nenhuma diferença de sinal misto. O intervalo de confiança de 95\% da média ($[-0{,}67\%,-0{,}62\%]$) exclui zero por larga margem, o que mostra que a magnitude modesta da vantagem (explicada estruturalmente na Seção~\ref{subsec:busca-local-lcpp}) e sua significância estatística são propriedades independentes, e aqui a segunda está resolvida com folga. O mesmo teste aplicado à segunda frente (a seguir) confirma, na direção oposta, que a desvantagem ali também é estatisticamente sistemática, não ruído de amostra pequena. O mesmo teste aplicado ao conjunto (III) (Seção~\ref{subsec:resultado-literatura50}) tem o efeito contrário e igualmente informativo, pois não rejeita a hipótese nula ($p=0{,}132$), confirmando que o procedimento estatístico usado neste trabalho é sensível o bastante para distinguir um efeito sistemático real (conjuntos (I) e (II)) de um empate genuíno (conjunto (III)), e não simplesmente reporta significância por construção.
+
+\subsection{Avaliação direta no PCGTSPLIB}
+\label{subsec:resultado-pcgtsplib}
+
+A Seção~\ref{subsec:resultado-pcgtsplib-local} detalha o efeito progressivo da busca local (Tabela~\ref{tab:progressao-busca-local}) nas 33 instâncias reais do PCGTSPLIB. O desvio percentual médio em relação ao PCGLNS recuou de $+187{,}6\%$ (fase puramente construtiva) para $+3{,}0\%$ no estágio final. A configuração conclusiva incorpora a detecção adaptativa de bimodalidade e a otimização de matriz de distâncias (sem alterar o comportamento algorítmico estrutural). O resultado consolidado para a média de 10 execuções independentes aponta um desvio médio de $+3{,}02\%$, um desvio mediano de $+0{,}69\%$ e sete resultados favoráveis ou equivalentes (instâncias \texttt{ESC07}, \texttt{ESC12}, \texttt{ESC25}, \texttt{ESC63}, \texttt{ESC78}, \texttt{br17.10} e \texttt{prob.100}). Ao desconsiderar as matrizes com bimodalidade acentuada (instâncias \texttt{p43.2} e \texttt{p43.3}, tratadas na Seção~\ref{subsec:resultado-pcgtsplib-casos-limite}), a média estabilizou-se em $+1{,}70\%$ e a mediana recuou para $+0{,}56\%$. O teste de Wilcoxon forneceu um valor de $p=2{,}3\times10^{-4}$ para o conjunto total ($p=6{,}5\times10^{-4}$ na amostra depurada) e tamanho de efeito entre $r\approx+0{,}75$ e $+0{,}78$. Esses índices sugerem que a desvantagem frente ao PCGLNS possui natureza sistemática (totalizando 3 vitórias, 26 derrotas e 4 empates), embora com magnitude reduzida. O comportamento confirma que os mecanismos de precedência e busca local concebidos para o planejamento bidimensional (LCPP) generalizam e apresentam competitividade real em matrizes abstratas irrestritas do PCGTSP.
+
+O protocolo de auditoria independente verificou as 330 execuções resultantes. A análise não detectou violações das restrições de precedência $\Pi$, inclusive na topologia dotada de maior densidade condicional (matriz \texttt{rbg109a}, contendo 5.329 regras direcionais entre 110 grupamentos operacionais).
+
+\subsection{Avaliação frente ao algoritmo VNS}
+\label{subsec:resultado-vns}
+
+A experimentação englobou uma segunda referência heurística estruturalmente independente. O trabalho reimplementou o método \emph{Variable Neighborhood Search} (VNS) estruturado por \citet{zhang2024heuristic} para o roteamento sobre nós (GTSP, detalhado na Seção~\ref{subsec:vns}). Para viabilizar a comparação isonômica, o VNS operou sob o mesmo protocolo orçamentário temporal e submeteu-se à mesma arquitetura de conversão paramétrica (10 sementes com limite de processamento de $3\mathrm{s}$) nos quatro recortes amostrais. Os agrupamentos incluíram as 33 matrizes abstratas (II), as 282 instâncias lógicas projetadas (I), os 50 leiautes da literatura (III) e seis referenciais nativos de \citet{zhang2024heuristic}. A Tabela~\ref{tab:vns-frente2} documenta os cruzamentos obtidos na bateria de testes de estresse, comparando a estratégia VNS com o PCGLNS e avaliando a heurística unificada contra o próprio VNS. Adicionalmente, a Tabela~\ref{tab:vns-4conjuntos} projeta a comparação global da solução híbrida proposta frente à arquitetura VNS.
+
+\begin{table}[ht]
+\centering
+\caption{Avaliação cruzada do algoritmo VNS nas 33 instâncias do PCGTSPLIB (médias de 10 execuções).}
+\label{tab:vns-frente2}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Comparação & $n$ & $\Delta$ médio & $\Delta$ mediano & Wilcoxon $p$ & \emph{r} & Vitórias \\
+\midrule
+VNS vs.\ PCGLNS & 33 & $+26{,}06\%$ & $+24{,}63\%$ & $7{,}95\times10^{-7}$ & $+1{,}00$ & $1/33$ \\
+Heurística vs.\ VNS & 33 & $-16{,}04\%$ & $-16{,}46\%$ & $2{,}30\times10^{-6}$ & $-0{,}85$ & $\mathbf{30/33}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A compilação de resultados indica dois comportamentos principais. Inicialmente, o VNS registrou desempenho inferiror ao PCGLNS (desvio percentual de $+26{,}1\%$ em contraponto aos $+3{,}0\%$ alcançados pela heurística da pesquisa). O perfil reflete propriedades constitucionais esperadas. A matriz ALNS do PCGLNS consolida especialização dedicada ao domínio restritivo PCGTSP, enquanto o VNS atua como solucionador GTSP flexível, requerendo contingenciamentos lógicos externos de ordenação (Seção~\ref{subsec:vns}). A despeito dessa ressalva arquitetural, a ferramenta operou como balizador analítico válido e evidenciou que a solução proposta vence a matriz comparativa de maneira ampla (30 vantagens diretas e apenas três desvantagens operacionais).
+
+Além disso, as perdas concentraram-se majoritariamente nas estruturas \texttt{p43.2} (diferença de $+21{,}6\%$) e \texttt{p43.3} (diferença de $+14{,}9\%$). Tais instâncias configuram cenários reconhecidos pelo comportamento bimodal no espaço de busca (Seção~\ref{subsec:resultado-pcgtsplib-casos-limite}). O mecanismo interno do VNS (orientado por operadores flexíveis complementados por agitação de base local) obteve convergência consistente para a subdivisão ideal nesses terrenos acidentados específicos. A congruência diagnóstica advinda de duas lógicas processuais apartadas sugere que a dificuldade convergencial reflete propriedades da topologia da matriz e não artefatos residuais do mecanismo de perturbação dupla ponte. O achado justifica investimentos em motores de escape adaptativos estruturados em pesquisas vindouras (Seção~\ref{sec:conclusao}). A terceira derrota ocorreu na simulação da malha \texttt{br17.12} (oscilação limítrofe de $+0{,}5\%$). A matriz de 17 componentes registrou otimizações ideais em quase todas as repetições de ambas as metodologias (a heurística pontuou falha ínfima em uma semente avaliativa isolada, deslocando a tendência da média nominal).
+
+\paragraph{VNS nos quatro conjuntos analíticos} A Tabela~\ref{tab:vns-4conjuntos} consolida a comparação sistêmica global entre a heurística da pesquisa e as modelagens paramétricas restritivas VNS. O escopo abarca as distribuições abstratas e geométricas processadas no desenvolvimento.
+
+\begin{table}[ht]
+\centering
+\caption{Eficiência da heurística proposta frente ao VNS (reprodução analítica de \citet{zhang2024heuristic}).}
+\label{tab:vns-4conjuntos}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Conjunto Avaliado & $n$ & $\Delta$ médio & $\Delta$ mediano & Wilcoxon $p$ & \emph{r} & V/E/D \\
+\midrule
+(I) Sintéticas próprias  & 282 & $-0{,}78\%$  & $-0{,}77\%$  & $5{,}4\times10^{-48}$ & $-1{,}00$ & $282/0/0$ \\
+(III) Literatura ESICUP  & 50  & $+0{,}75\%$  & $+0{,}00\%$  & $0{,}053$             & $+0{,}32$ & $23/2/25$ \\
+(II) PCGTSPLIB Abstratas & 33  & $-16{,}04\%$ & $-16{,}46\%$ & $2{,}30\times10^{-6}$ & $-0{,}85$ & $30/0/3$ \\
+Instâncias originais     & 6   & $-0{,}37\%$  & $-0{,}42\%$  & $0{,}063$             & $-0{,}90$ & $5/0/1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A métrica V/E/D quantifica vitórias, empates e derrotas da heurística híbrida contra o avaliador VNS. A estruturação matemática reproduz os comportamentos identificados nas tabelas pregressas comparativas do PCGLNS (Tabelas~\ref{tab:resultado-282-final} e \ref{tab:literatura50}). A heurística manteve supremacia absoluta na coleção (I) ($282/282$, $p=5{,}4\times10^{-48}$, com magnitude de efeito restrita em $-1{,}00$). No acervo oriundo da base ESICUP (III), o padrão estabilizou-se em equilíbrio tangencial (23 progressões contra 25 recuos acompanhados de dois empates técnicos). O valor paramétrico ($p=0{,}053$) atesta ausência de superioridade estatística definida no recorte avaliado. A congruência avaliativa fornecida por sistemas operacionais autônomos (PCGLNS e VNS) sugere que as amarrações empíricas verificadas em (III) remetem a obstáculos operacionais orçamentários temporais vinculados aos limites teóricos ampliados (documentados na Seção~\ref{subsec:resultado-literatura50}), rechaçando vieses introduzidos por desajustes no sistema comparador. Os empates absolutos catalogados (6/6 igualdades entre os avaliadores de mercado nas submatrizes bibliográficas originais) reafirmam a consistência de calibração das testagens independentes.
+
+O rastreio operacional escrutinou $3.710$ rodadas vinculadas ao simulador secundário (371 totalizações vetoriais operadas em 10 inicializações autônomas). O diagnóstico não apontou supressão, duplicação ou falha estrutural, chancelando plenamente as métricas de tempo computacional e distância referenciada obtidas. A integração das topologias (I) e (III) revelou contingências lógicas silenciadas nas validações com a biblioteca (II). Em duas malhas de conformação extremada (a geometria compactada \texttt{dighe2} dotada de apenas dois polígonos submetidos à interdependência unificada e o arranjo \texttt{instance\_01\_16pol} abarcando 32 matrizes governadas por 16 laços de encadeamento), a escolha probabilística baseada em ciclo rotativo (adotada no módulo de conversão) resultava na alocação impeditiva do nó inicial. Esse equívoco de indexação, provocado por dependências antecessoras totais do vértice primário sorteado, desencadeava a invalidação sistemática das subordinações restritivas $\Pi$. A retificação no código-fonte corrigiu os mecanismos de seleção sem impactar lógicas operacionais internas. A reavaliação de 332 projetos eliminou violações procedimentais remanescentes. Como o construto ALNS (PCGLNS) apresenta invariância intrínseca à leitura orientacional rotativa de cadeias, o incidente não comprometeu ou exigiu o refazimento de medições colhidas em baterias analíticas já catalogadas.
+
+\paragraph{Verificação cruzada nas instâncias originais}
+A confrontação direta frente aos dados numéricos divulgados por \citet{zhang2024heuristic} mostrou-se inexequível. Os parâmetros construtivos de candidatos e as escalas dimensionais métricas diferem conceitualmente no artigo original. Comproximações geométricas idênticas geram funções objetivo com razões variáveis entre instâncias (oscilando de fatores próximos a $21\times$ na topologia \texttt{dighe2} até $19\times$ no leiaute \texttt{trousers}), o que atesta divergncias estruturais profundas para além de um mero fator de expansão uniforme. O estudo aplicou a heurística proposta, o PCGLNS e o método VNS diretamente sobre as matrizes geométricas primitivas de seis arranjos daquela literatura (\texttt{blaz2\_s}, \texttt{dighe1}, \texttt{dighe1\_s}, \texttt{dighe2}, \texttt{fu} e \texttt{poly1a}), extraídas do repositório de reprodutibilidade dos autores. O procedimento assegurou isonomia absoluta nos dados de distância. A Tabela~\ref{tab:zhang-originais} sumariza os desfechos apurados. A limitação amostral restringe validações inferenciais de caráter formal; contudo, o padrão acompanha as tendências centrais observadas. A heurística superou ou empatou em cinco das seis matrizes (desvio médio de $-0{,}37\%$), registrando ressalva marginal estável unicamente no contorno \texttt{fu} ($+0{,}22\%$). Destaca-se a convergência idêntica entre o PCGLNS e o VNS nas seis simulações, evidência cruzada de que as resoluções atingiram a otimização máxima ou patamares estreitamente aproximados nessa escala restrita.
+
+\begin{table}[ht]
+\centering
+\caption{Desempenho da heurística frente ao PCGLNS e VNS em seis instâncias da literatura de referência.}
+\label{tab:zhang-originais}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Instância & Peças & FO heurística & FO PCGLNS/VNS & Diferença (\%) \\
+\midrule
+\texttt{blaz2\_s}  & 4  & 3,43  & 3,45  & $-0,46$ \\
+\texttt{dighe1\_s} & 4  & 24,51 & 24,58 & $-0,29$ \\
+\texttt{dighe2}    & 10 & 77,98 & 78,55 & $-0,73$ \\
+\texttt{fu}        & 12 & 22,77 & 22,72 & $+0,22$ \\
+\texttt{poly1a}    & 15 & 19,17 & 19,28 & $-0,59$ \\
+\texttt{dighe1}    & 16 & 91,80 & 92,14 & $-0,37$ \\
+\midrule
+Média consolidada & & & & $\mathbf{-0{,}37}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tempo computacional e escalabilidade}
+\label{subsec:tempo-escalabilidade}
+
+Na primeira frente experimental, a execução da heurística (fase construtiva unificada à busca local robusta) subordina-se ao orçamento de três segundos reservado ao refinamento (Seção~\ref{subsec:busca-local-lcpp}). A estruturação construtiva isolada executa-se em frações de segundo na totalidade dos cenários (com medianas da ordem de $10^{-1}$ segundos, mantendo o padrão de magnitude documentado em comparações prévias com estratégias genéticas, conforme Seção~\ref{sec:revisao-literatura}). O PCGLNS operou sob orçamentos equivalentes por exigência protocolar (Seção~\ref{sec:config-experimental}). Na segunda frente, os três resolvedores processaram as instâncias sob o teto idêntico de três segundos (registrando médias de $2{,}25$ segundos e teto máximo de $2{,}82$ segundos no PCGLNS), garantindo ausência de vantagens temporais para qualquer das partes.
+
+O quantitativo de tentativas de perturbação suportadas pelo orçamento variou em mais de duas ordens de grandeza no acervo PCGTSPLIB, oscilando de aproximadamente 40 ciclos nas matrizes extensas (\texttt{kro124p.1-4}, com até 534 nós) a mais de 1.900 iterações nas compactas (\texttt{br17.10/12}, contendo 17 agrupamentos). O comportamento corrobora que o desvio residual nas instâncias de grande porte (Seção~\ref{subsec:resultado-pcgtsplib-casos-limite}) reflete a proporção do espaço combinatório frente ao orçamento temporal fixo, e não falhas do motor de busca. A correlação direta e com significância limítrofe entre o volume de nós ($n\_grupos$) e o desvio percentual face ao PCGLNS nas 33 matrizes ratifica o achado (Spearman $\rho=+0{,}345$, $p=0{,}049$), enquanto o somatório isolado de precedências omitiu comportamento análogo ($\rho=+0{,}152$, $p=0{,}40$). A expansão do espaço combinatório condiciona o desvio residual, superando o impacto do volume de restrições ordenadas. O mesmo princípio elucida o desempenho do VNS (Seção~\ref{subsec:resultado-vns}): dotado de avaliação individual mais onerosa (programação dinâmica exata a cada candidato), o método completou proporcionalmente menos ciclos nas estruturas extensas, ampliando a desvantagem comparativa.
+
+\subsection{Casos-limite e variabilidade de execução}
+\label{subsec:resultado-pcgtsplib-casos-limite}
+
+Duas matrizes do PCGTSPLIB (\texttt{p43.2} e \texttt{p43.3}) manifestaram variabilidade entre sementes superior ao restante do conjunto, registrando coeficientes de variação (razão desvio/média em dez inicializações) de $33{,}5\%$ e $31{,}2\%$, respectivamente (contrastando com o teto de $4{,}6\%$ nas demais 31 instâncias). O comportamento corrobora a existência de uma paisagem de busca bimodal: a otimização converge para uma entre duas conformações estruturais qualitativamente distintas e metricamente competitivas, sem que a perturbação de dupla ponte (Seção~\ref{subsec:busca-nova}) consiga transitar entre as bacias de atração no orçamento de três segundos. A Seção~\ref{subsec:resultado-vns} complementa o diagnóstico com evidências de um algoritmo independente, visto que o VNS supera a heurística proposta exclusivamente nessas duas instâncias.
+
+A análise da densidade de precedência ($\Pi$ por agrupamento) nas quatro variantes \texttt{p43.1--4} revelou uma progressão analítica: a saturação cresce monotonicamente de \texttt{p43.1} ($0{,}256$, com 11 regras) até \texttt{p43.4} ($11{,}5$, com 496 regras), e o comportamento bimodal restringe-se às variantes de densidade intermediária (\texttt{p43.2}, com $0{,}79$; e \texttt{p43.3}, com $2{,}23$). Infere-se que, sob escassez de precedências, a busca converge para a mesma malha; com excesso de regras, as restrições eliminam alternativas viáveis; já na faixa intermediária, duas estruturas permanecem competitivas, mas a transição exige rearranjos complexos que superam o operador de dupla ponte. Contudo, a densidade isolada não esgota o fenômeno, pois a matriz \texttt{ry48p.3} possui densidade equiparável ($2{,}75$) sem exibir bimodalidade (CV $=0{,}3\%$). A explicação completa depende de particularidades geométricas e métricas de cada projeto, constituindo uma diretriz para trabalhos futuros (Seção~\ref{sec:conclusao}).
+
+A instância \texttt{ESC47} apresentou o mesmo fenômeno em intensidade branda (CV de $4{,}2\%$, contida na faixa intermediária de densidade com $0{,}67$). O comportamento alinha-se à sensibilidade paramétrica observada durante o desenvolvimento do reinício adaptativo, embora sem separação de bacias tão acentuada. Instabilidade e desempenho relativo constituem dimensões dissociadas: a topologia \texttt{prob.100} registrou coeficiente superior ao da \texttt{ESC47} ($4{,}6\%$), mas superou o PCGLNS com margem expressiva ($-5{,}5\%$). A variabilidade manifestou-se sem magnitude suficiente para induzir execuções desfavoráveis perante o baseline.
+
+Na primeira frente experimental, a variabilidade entre execuções revelou-se irrelevante. Devido à convergência estável da busca local (Seção~\ref{subsec:busca-local-lcpp}) e à restrição estrutural da parcela otimizável da função objetivo (Seção~\ref{subsec:busca-local-lcpp}), não se identificaram indícios de bimodalidade nas 282 instâncias próprias.

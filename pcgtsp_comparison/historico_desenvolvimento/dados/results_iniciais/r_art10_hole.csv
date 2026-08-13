@@ -1,0 +1,2 @@
+gap_pct,instance,n_groups,n_precedence_pairs,our_fo,our_prec_checked,our_prec_violations,our_time_s,pcglns_fo,pcglns_n_cities,pcglns_ok,pcglns_prec_checked,pcglns_prec_violations,pcglns_solver_time_s
+0.71,art_10_hole_sep.txt,38,11,209.19587858869897,11,11,1.242,210.6789,196,True,11,0,1.698

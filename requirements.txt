@@ -1,0 +1,11 @@
+numpy>=1.24
+scipy>=1.10
+shapely>=2.0
+networkx>=3.0
+scikit-learn>=1.2
+matplotlib>=3.7
+pandas>=2.0
+
+# apenas para paper/relatorio_figs/gerar_html_pdf.py (relatorio auxiliar, opcional)
+markdown>=3.4
+xhtml2pdf>=0.2.11

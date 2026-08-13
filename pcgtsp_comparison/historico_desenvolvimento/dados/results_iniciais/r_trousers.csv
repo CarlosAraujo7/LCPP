@@ -1,0 +1,2 @@
+gap_pct,instance,n_groups,n_precedence_pairs,our_fo,our_prec_checked,our_prec_violations,our_time_s,pcglns_fo,pcglns_n_cities,pcglns_ok,pcglns_prec_checked,pcglns_prec_violations,pcglns_solver_time_s
+0.82,trousers_sep.txt,64,0,254.25500000000048,0,0,1.882,256.33,396,True,0,0,3.016
